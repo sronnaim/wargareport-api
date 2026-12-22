@@ -8,7 +8,7 @@ import (
 type Account struct {
 	ID        uuid.UUID `db:"id"`
 	Email     string    `db:"email"`
-	PwdHash   string    `db:"password_hash"`
+	PwdHash   *string   `db:"password_hash"`
 	Role      string    `db:"role"`
 	CreatedAt time.Time `db:"created_at"`
 }
