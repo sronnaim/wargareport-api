@@ -1,9 +1,17 @@
 package dto
 
-import m "github.com/sronnaim/wargareport-api/internal/model"
+import (
+	"time"
+)
 
 type CreateAccBody struct {
-	Email string    `json:"email" binding:"required,email"`
-	Pwd   string    `json:"password" binding:"required"`
-	Role  m.AccRole `json:"role" binding:"required"`
+	Email string `json:"email" binding:"required,email"`
+	Pwd   string `json:"password" binding:"required"`
+}
+
+type Account struct {
+	ID        string    `json:"id"`
+	Email     string    `json:"email"`
+	Role      string    `json:"role"`
+	CreatedAt time.Time `json:"createdAt"`
 }

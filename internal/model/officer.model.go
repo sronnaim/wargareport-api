@@ -14,18 +14,18 @@ type Officer struct {
 	DeactivatedAt *time.Time `db:"deactivated_at"`
 }
 
-type Level int
+type Level string
 
 const (
-	LevelLead Level = iota
-	LevelOfficer
+	LevelLead    Level = "lead"
+	LevelOfficer Level = "officer"
 )
 
-var LevelName = map[Level]string{
-	LevelLead:    "lead",
-	LevelOfficer: "officer",
-}
+func (l Level) Valid() bool {
+	switch l {
+	case LevelLead, LevelOfficer:
+		return true
+	}
 
-func (l Level) String() string {
-	return LevelName[l]
+	return false
 }

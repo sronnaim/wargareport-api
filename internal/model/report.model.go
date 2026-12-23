@@ -33,20 +33,19 @@ type Report struct {
 	UpdatedAt time.Time `db:"updated_at"`
 }
 
-type ReportPriority int
+type ReportPriority string
 
 const (
-	PriorityHigh ReportPriority = iota
-	PriorityNormal
-	PriorityLow
+	PriorityHigh   ReportPriority = "high"
+	PriorityNormal ReportPriority = "normal"
+	PriorityLow    ReportPriority = "low"
 )
 
-var PriorityName = map[ReportPriority]string{
-	PriorityHigh:   "high",
-	PriorityNormal: "normal",
-	PriorityLow:    "low",
-}
+func (p ReportPriority) Valid() bool {
+	switch p {
+	case PriorityHigh, PriorityNormal, PriorityLow:
+		return true
+	}
 
-func (p ReportPriority) String() string {
-	return PriorityName[p]
+	return false
 }
