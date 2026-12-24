@@ -34,7 +34,11 @@ func NewAPI() (*API, error) {
 	}, nil
 }
 
-func (app *API) Run() {
-	defer app.db.Close()
-	app.r.Run()
+func (api *API) Run() {
+	defer api.db.Close()
+	api.r.Run()
+}
+
+func (api *API) Handle(httpMethod string, relativePath string, handlers ...gin.HandlerFunc) {
+	api.r.Handle(httpMethod, relativePath, handlers...)
 }

@@ -1,0 +1,15 @@
+basePath: /
+info:
+  contact: {}
+  description: WargaReport API Server
+  license:
+    name: MIT
+  title: WargaReport API
+  version: "1.0"
+paths: {}
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

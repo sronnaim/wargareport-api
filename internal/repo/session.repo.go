@@ -29,7 +29,10 @@ func (sr SessionRepo) Create(ctx context.Context, token string, accountID uuid.U
 	tag, err := sr.db.Exec(ctx, sql, token, accountID)
 
 	if err != nil || tag.RowsAffected() == 0 {
-		log.Println(err.Error())
+		if err != nil {
+			log.Println(err.Error())
+		}
+
 		return apierror.ErrInternalError
 	}
 
