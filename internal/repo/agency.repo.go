@@ -2,8 +2,11 @@ package repo
 
 import (
 	"context"
+	"errors"
 	"log"
+	"strings"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
@@ -33,7 +36,7 @@ func (agr AgencyRepo) Create(ctx context.Context, b dto.CreateAgencyBody) error 
 			)
 		VALUES ($1, $2, $3, $4, $5, $6)
 	`
-	tag, err := agr.db.Exec(ctx, sql, &b.Name, &b.Jurisdiction, &b.Phone, &b.Email, &b.Address, &b.AvgResponseDay)
+	tag, err := agr.db.Exec(ctx, sql, b.Name, b.Jurisdiction, b.Phone, strings.ToLower(b.Email), b.Address, b.AvgResponseDay)
 
 	if err != nil || tag.RowsAffected() == 0 {
 		if err != nil {
@@ -47,20 +50,94 @@ func (agr AgencyRepo) Create(ctx context.Context, b dto.CreateAgencyBody) error 
 }
 
 func (agr AgencyRepo) FindByID(ctx context.Context, id string) (model.Agency, error) {
-	// sql = `
-	// 	SELECT
-	// 		id,
-	// 		name,
-	// 		jurisdiction,
-	// 		phone,
-	// 		email,
-	// 		address,
-	// 		avg_response_day,
-	// 		created_at,
-	// 		updated_at
-	// 	FROM agencies
-	// 	WHERE
-	// 		id = $1
-	// `
-	return model.Agency{}, nil
+	sql := `
+		SELECT
+			id,
+			name,
+			jurisdiction,
+			phone,
+			email,
+			address,
+			avg_response_day,
+			created_at,
+			updated_at
+		FROM agencies
+		WHERE
+			id = $1
+	`
+	var a model.Agency
+	row := agr.db.QueryRow(ctx, sql, id)
+
+	if err := row.Scan(&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return a, apierror.ErrAgencyNotFound
+		}
+
+		log.Panicln(err.Error())
+		return a, apierror.ErrInternalError
+	}
+
+	return a, nil
+}
+
+func (agr AgencyRepo) FindBYName(ctx context.Context, name string) (model.Agency, error) {
+	sql := `
+		SELECT
+			id,
+			name,
+			jurisdiction,
+			phone,
+			email,
+			address,
+			avg_response_day,
+			created_at,
+			updated_at
+		FROM agencies
+		WHERE
+			name = $1
+	`
+	var a model.Agency
+	row := agr.db.QueryRow(ctx, sql, strings.ToLower(name))
+
+	if err := row.Scan(&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return a, apierror.ErrAgencyNotFound
+		}
+
+		log.Panicln(err.Error())
+		return a, apierror.ErrInternalError
+	}
+
+	return a, nil
+}
+
+func (agr AgencyRepo) FindByEmail(ctx context.Context, email string) (model.Agency, error) {
+	sql := `
+		SELECT
+			id,
+			name,
+			jurisdiction,
+			phone,
+			email,
+			address,
+			avg_response_day,
+			created_at,
+			updated_at
+		FROM agencies
+		WHERE
+			email = $1
+	`
+	var a model.Agency
+	row := agr.db.QueryRow(ctx, sql, strings.ToLower(email))
+
+	if err := row.Scan(&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return a, apierror.ErrAgencyNotFound
+		}
+
+		log.Panicln(err.Error())
+		return a, apierror.ErrInternalError
+	}
+
+	return a, nil
 }

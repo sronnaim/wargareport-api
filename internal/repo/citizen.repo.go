@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -68,7 +69,7 @@ func (cr CitizenRepo) FindByEmail(ctx context.Context, email string) (model.Citi
 	`
 
 	var c model.Citizen
-	row := cr.db.QueryRow(ctx, sql, email)
+	row := cr.db.QueryRow(ctx, sql, strings.ToLower(email))
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {

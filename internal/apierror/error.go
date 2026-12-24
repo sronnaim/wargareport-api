@@ -19,3 +19,7 @@ var ErrInvalidValidation validator.ValidationErrors
 
 var ErrInvalidCred = errors.New("invalid credential")
 var ErrUnauthenticated = errors.New("unauthenticated")
+
+var ErrAgencyNotFound = errors.New("agency does not exist")
+
+var ErrDuplicateAgencyName = errors.New("agency name already used")

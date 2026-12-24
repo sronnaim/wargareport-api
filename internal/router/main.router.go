@@ -52,6 +52,7 @@ func NewAPIRouter(dbconn *pgxpool.Pool) (*gin.Engine, error) {
 	r.Use(middleware.Cors(cfgCors))
 	initAuthRouter(r, as, cs, jm)
 	initCitizenRouter(r, cs)
+	initAgencyRouter(r, dbconn, jm, as)
 
 	return r, nil
 }

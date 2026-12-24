@@ -7,6 +7,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
+	"github.com/sronnaim/wargareport-api/internal/model"
 	"github.com/sronnaim/wargareport-api/internal/pkg/jwt"
 	"github.com/sronnaim/wargareport-api/internal/service"
 	r "github.com/sronnaim/wargareport-api/internal/utils/response"
@@ -51,6 +52,26 @@ func RequireAuth(jm jwt.JWTManager, as service.AuthService) gin.HandlerFunc {
 
 		ctx.Set("jwt", parts[1])
 		ctx.Set("claims", claims)
+		ctx.Next()
+	}
+}
+
+func RequireAdmin() gin.HandlerFunc {
+	return func(ctx *gin.Context) {
+		claims, exists := ctx.Get("claims")
+
+		if !exists {
+			r.RespondWithError(ctx, http.StatusUnauthorized, "unauthorized")
+			ctx.Abort()
+			return
+		}
+
+		if claims.(jwt.Claims).Role != string(model.RoleAdmin) {
+			r.RespondWithError(ctx, http.StatusForbidden, "forbidden")
+			ctx.Abort()
+			return
+		}
+
 		ctx.Next()
 	}
 }

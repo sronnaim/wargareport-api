@@ -6,7 +6,7 @@ type CreateCitizenBody struct {
 	CreateAccBody
 	FullName string  `json:"fullName" binding:"required"`
 	Phone    string  `json:"phone" binding:"required,e164"`
-	NIK      *string `json:"nik" binding:"numeric"`
+	NIK      *string `json:"nik" binding:"omitempty,len=16,numeric"`
 }
 
 type Citizen struct {

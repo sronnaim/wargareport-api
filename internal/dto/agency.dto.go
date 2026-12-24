@@ -5,12 +5,12 @@ import (
 )
 
 type CreateAgencyBody struct {
-	Name           string    `json:"name" binding:"required"`
-	Jurisdiction   string    `json:"jurisdiction" binding:"required"`
-	Phone          string    `json:"phone" binding:"required,e164"`
-	Email          string    `json:"email" binding:"required,email"`
-	Address        string    `json:"address" binding:"required"`
-	AvgResponseDay time.Time `json:"avgResponseDay"`
+	Name           string  `json:"name" binding:"required"`
+	Jurisdiction   string  `json:"jurisdiction" binding:"required"`
+	Phone          string  `json:"phone" binding:"required,e164"`
+	Email          string  `json:"email" binding:"required,email"`
+	Address        string  `json:"address" binding:"required"`
+	AvgResponseDay float32 `json:"avgResponseDay"`
 }
 
 type Agency struct {

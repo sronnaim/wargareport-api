@@ -49,6 +49,8 @@ func getErrorMessage(e validator.FieldError) string {
 		return "invalid email format"
 	case "numeric":
 		return "numeric only"
+	case "len":
+		return fmt.Sprintf("must be exactly %s characters", e.Param())
 	case "min":
 		return fmt.Sprintf("must be at least %s characters", e.Param())
 	case "max":
