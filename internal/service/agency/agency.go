@@ -1,0 +1,77 @@
+package agency
+
+import (
+	"context"
+	"errors"
+
+	"github.com/sronnaim/wargareport-api/internal/apierror"
+	"github.com/sronnaim/wargareport-api/internal/dto"
+	"github.com/sronnaim/wargareport-api/internal/model"
+	"github.com/sronnaim/wargareport-api/internal/repo"
+	"github.com/sronnaim/wargareport-api/internal/service"
+)
+
+type Service struct {
+	agcRepo repo.Agency
+}
+
+func NewService(agcRepo repo.Agency) service.Agency {
+	return Service{
+		agcRepo: agcRepo,
+	}
+}
+
+func (s Service) CreateAgency(ctx context.Context, b dto.CreateAgencyBody) error {
+	a, err := s.agcRepo.FindBYName(ctx, b.Name)
+	if err != nil && !errors.Is(err, apierror.ErrAgencyNotFound) {
+		return apierror.ErrInternalError
+	}
+
+	if a.Email != "" {
+		return apierror.ErrDuplicateAgencyName
+	}
+
+	_, err = s.agcRepo.FindByEmail(ctx, b.Email)
+	if err != nil && !errors.Is(err, apierror.ErrAgencyNotFound) {
+		return apierror.ErrInternalError
+	}
+
+	if a.Email != "" {
+		return apierror.ErrDuplicateEmail
+	}
+
+	err = s.agcRepo.Create(ctx, b)
+	if err != nil {
+		return apierror.ErrInternalError
+	}
+
+	return nil
+}
+
+func (s Service) GetAgencyByID(ctx context.Context, id string) (agc dto.Agency, err error) {
+	magc, err := s.agcRepo.FindByID(ctx, id)
+
+	if err != nil {
+		return
+	}
+
+	return toAgencyDTO(magc), err
+}
+
+func (s Service) GetAgencies(ctx context.Context, query dto.FindAgenciesQuery) (agcs []dto.Agency, err error) {
+	q := ct
+}
+
+func toAgencyDTO(magc model.Agency) dto.Agency {
+	return dto.Agency{
+		ID:             magc.ID.String(),
+		Name:           magc.Name,
+		Jurisdiction:   magc.Jurisdiction,
+		Phone:          magc.Jurisdiction,
+		Email:          magc.Email,
+		Address:        magc.Address,
+		AvgResponseDay: magc.AvgResponseDay,
+		CreatedAt:      magc.CreatedAt,
+		UpdatedAt:      magc.UpdatedAt,
+	}
+}

@@ -1,0 +1,37 @@
+package repo
+
+import (
+	"context"
+	"uuid"
+
+	"github.com/sronnaim/wargareport-api/internal/dto"
+	"github.com/sronnaim/wargareport-api/internal/model"
+)
+
+type (
+	Account interface {
+		FindByEmail(ctx context.Context, email string) (model.Account, error)
+		FindByID(ctx context.Context, id uuid.UUID) (model.Account, error)
+	}
+
+	Agency interface {
+		Create(ctx context.Context, b dto.CreateAgencyBody) error
+		FindByID(ctx context.Context, id string) (model.Agency, error)
+		FindBYName(ctx context.Context, name string) (model.Agency, error)
+		FindByEmail(ctx context.Context, email string) (model.Agency, error)
+	}
+
+	Citizen interface {
+		Create(ctx context.Context, b dto.CreateCitizenBody) error
+		FindByEmail(ctx context.Context, email string) (model.Citizen, error)
+		FindByID(ctx context.Context, id string) (model.Citizen, error)
+		FindByNIK(ctx context.Context, nik string) (model.Citizen, error)
+		FindByPhone(ctx context.Context, phone string) (model.Citizen, error)
+	}
+
+	Session interface {
+		Create(ctx context.Context, token string, accountID uuid.UUID) error
+		Verify(ctx context.Context, token string) error
+		Revoke(ctx context.Context, t string) error
+	}
+)

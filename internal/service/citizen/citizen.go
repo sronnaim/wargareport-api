@@ -1,4 +1,4 @@
-package service
+package citizen
 
 import (
 	"context"
@@ -8,22 +8,23 @@ import (
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
-	"github.com/sronnaim/wargareport-api/internal/pkg/a2id"
 	"github.com/sronnaim/wargareport-api/internal/repo"
+	"github.com/sronnaim/wargareport-api/internal/service"
+	"github.com/sronnaim/wargareport-api/pkg/a2id"
 )
 
-type CitizenService struct {
-	cr repo.CitizenRepo
+type Service struct {
+	ctzRepo repo.Citizen
 }
 
-func NewCitizenService(cr repo.CitizenRepo) CitizenService {
-	return CitizenService{
-		cr: cr,
+func NewService(ctzRepo repo.Citizen) service.Citizen {
+	return Service{
+		ctzRepo: ctzRepo,
 	}
 }
 
-func (cs CitizenService) RegisterCitizen(ctx context.Context, b dto.CreateCitizenBody) error {
-	c, err := cs.cr.FindByEmail(ctx, b.Email)
+func (s Service) RegisterCitizen(ctx context.Context, a2id *a2id.HashConfig, b dto.CreateCitizenBody) error {
+	c, err := s.ctzRepo.FindByEmail(ctx, b.Email)
 	if err != nil && !errors.Is(err, apierror.ErrCitizenNotFound) {
 		return err
 	}
@@ -32,7 +33,7 @@ func (cs CitizenService) RegisterCitizen(ctx context.Context, b dto.CreateCitize
 		return apierror.ErrDuplicateEmail
 	}
 
-	c, err = cs.cr.FindByPhone(ctx, b.Phone)
+	c, err = s.ctzRepo.FindByPhone(ctx, b.Phone)
 	if err != nil && !errors.Is(err, apierror.ErrCitizenNotFound) {
 		return err
 	}
@@ -42,7 +43,7 @@ func (cs CitizenService) RegisterCitizen(ctx context.Context, b dto.CreateCitize
 	}
 
 	if b.NIK != nil {
-		c, err = cs.cr.FindByNIK(ctx, *b.NIK)
+		c, err = s.ctzRepo.FindByNIK(ctx, *b.NIK)
 		if err != nil && !errors.Is(err, apierror.ErrCitizenNotFound) {
 			return err
 		}
@@ -52,8 +53,8 @@ func (cs CitizenService) RegisterCitizen(ctx context.Context, b dto.CreateCitize
 		}
 	}
 
-	b.Pwd = a2id.NewRecommendedHashConfig().GenHash(b.Pwd)
-	err = cs.cr.Create(ctx, b)
+	b.Pwd = a2id.GenHash(b.Pwd)
+	err = s.ctzRepo.Create(ctx, b)
 	if err != nil {
 		return err
 	}
@@ -61,8 +62,8 @@ func (cs CitizenService) RegisterCitizen(ctx context.Context, b dto.CreateCitize
 	return nil
 }
 
-func (cs CitizenService) GetProfile(ctx context.Context, id string) (dto.Citizen, error) {
-	c, err := cs.cr.FindByID(ctx, id)
+func (s Service) GetProfile(ctx context.Context, id string) (dto.Citizen, error) {
+	c, err := s.ctzRepo.FindByID(ctx, id)
 
 	if err != nil {
 		return dto.Citizen{}, err

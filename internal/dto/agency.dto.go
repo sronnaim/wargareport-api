@@ -13,6 +13,12 @@ type CreateAgencyBody struct {
 	AvgResponseDay float32 `json:"avgResponseDay"`
 }
 
+type FindAgenciesQuery struct {
+	Query  string `form:"q"`
+	Limit  uint8  `form:"limit,default=10" binding:"min=1,max=50"`
+	Offset uint   `form:"offset,default=0"`
+}
+
 type Agency struct {
 	ID             string    `json:"id"`
 	Name           string    `json:"name"`

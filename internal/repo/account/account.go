@@ -1,4 +1,4 @@
-package repo
+package account
 
 import (
 	"context"
@@ -10,24 +10,25 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/model"
+	"github.com/sronnaim/wargareport-api/internal/repo"
 )
 
-type AccRepo struct {
+type Repo struct {
 	db *pgxpool.Pool
 }
 
-func NewAccRepo(db *pgxpool.Pool) AccRepo {
-	return AccRepo{
+func NewRepo(db *pgxpool.Pool) repo.Account {
+	return Repo{
 		db: db,
 	}
 }
 
-func (ar AccRepo) FindByEmail(ctx context.Context, email string) (model.Account, error) {
+func (r Repo) FindByEmail(ctx context.Context, email string) (model.Account, error) {
 	sql := `
 		SELECT id, email, password_hash, role, created_at FROM accounts WHERE email = $1
 	`
 
-	row := ar.db.QueryRow(ctx, sql, email)
+	row := r.db.QueryRow(ctx, sql, email)
 
 	var a model.Account
 	if err := row.Scan(&a.ID, &a.Email, &a.PwdHash, &a.Role, &a.CreatedAt); err != nil {
@@ -42,12 +43,12 @@ func (ar AccRepo) FindByEmail(ctx context.Context, email string) (model.Account,
 	return a, nil
 }
 
-func (ar AccRepo) FindByID(ctx context.Context, id uuid.UUID) (model.Account, error) {
+func (r Repo) FindByID(ctx context.Context, id uuid.UUID) (model.Account, error) {
 	sql := `
 		SELECT id, email, password_hash, role, created_at FROM accounts WHERE email = $1
 	`
 
-	row := ar.db.QueryRow(ctx, sql, id)
+	row := r.db.QueryRow(ctx, sql, id)
 
 	var a model.Account
 	if err := row.Scan(&a.ID, &a.Email, &a.PwdHash, &a.Role, &a.CreatedAt); err != nil {

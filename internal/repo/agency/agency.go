@@ -1,4 +1,4 @@
-package repo
+package agency
 
 import (
 	"context"
@@ -11,19 +11,20 @@ import (
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
+	"github.com/sronnaim/wargareport-api/internal/repo"
 )
 
-type AgencyRepo struct {
+type Repo struct {
 	db *pgxpool.Pool
 }
 
-func NewAgencyRepo(db *pgxpool.Pool) AgencyRepo {
-	return AgencyRepo{
+func NewRepo(db *pgxpool.Pool) repo.Agency {
+	return Repo{
 		db: db,
 	}
 }
 
-func (agr AgencyRepo) Create(ctx context.Context, b dto.CreateAgencyBody) error {
+func (r Repo) Create(ctx context.Context, b dto.CreateAgencyBody) error {
 	sql := `
 		INSERT INTO
 			agencies (
@@ -36,7 +37,7 @@ func (agr AgencyRepo) Create(ctx context.Context, b dto.CreateAgencyBody) error 
 			)
 		VALUES ($1, $2, $3, $4, $5, $6)
 	`
-	tag, err := agr.db.Exec(ctx, sql, b.Name, b.Jurisdiction, b.Phone, strings.ToLower(b.Email), b.Address, b.AvgResponseDay)
+	tag, err := r.db.Exec(ctx, sql, b.Name, b.Jurisdiction, b.Phone, strings.ToLower(b.Email), b.Address, b.AvgResponseDay)
 
 	if err != nil || tag.RowsAffected() == 0 {
 		if err != nil {
@@ -49,7 +50,7 @@ func (agr AgencyRepo) Create(ctx context.Context, b dto.CreateAgencyBody) error 
 	return nil
 }
 
-func (agr AgencyRepo) FindByID(ctx context.Context, id string) (model.Agency, error) {
+func (r Repo) FindByID(ctx context.Context, id string) (model.Agency, error) {
 	sql := `
 		SELECT
 			id,
@@ -66,7 +67,7 @@ func (agr AgencyRepo) FindByID(ctx context.Context, id string) (model.Agency, er
 			id = $1
 	`
 	var a model.Agency
-	row := agr.db.QueryRow(ctx, sql, id)
+	row := r.db.QueryRow(ctx, sql, id)
 
 	if err := row.Scan(&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -80,7 +81,7 @@ func (agr AgencyRepo) FindByID(ctx context.Context, id string) (model.Agency, er
 	return a, nil
 }
 
-func (agr AgencyRepo) FindBYName(ctx context.Context, name string) (model.Agency, error) {
+func (r Repo) FindBYName(ctx context.Context, name string) (model.Agency, error) {
 	sql := `
 		SELECT
 			id,
@@ -97,7 +98,7 @@ func (agr AgencyRepo) FindBYName(ctx context.Context, name string) (model.Agency
 			name = $1
 	`
 	var a model.Agency
-	row := agr.db.QueryRow(ctx, sql, strings.ToLower(name))
+	row := r.db.QueryRow(ctx, sql, strings.ToLower(name))
 
 	if err := row.Scan(&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -111,7 +112,7 @@ func (agr AgencyRepo) FindBYName(ctx context.Context, name string) (model.Agency
 	return a, nil
 }
 
-func (agr AgencyRepo) FindByEmail(ctx context.Context, email string) (model.Agency, error) {
+func (r Repo) FindByEmail(ctx context.Context, email string) (model.Agency, error) {
 	sql := `
 		SELECT
 			id,
@@ -128,7 +129,7 @@ func (agr AgencyRepo) FindByEmail(ctx context.Context, email string) (model.Agen
 			email = $1
 	`
 	var a model.Agency
-	row := agr.db.QueryRow(ctx, sql, strings.ToLower(email))
+	row := r.db.QueryRow(ctx, sql, strings.ToLower(email))
 
 	if err := row.Scan(&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -140,4 +141,10 @@ func (agr AgencyRepo) FindByEmail(ctx context.Context, email string) (model.Agen
 	}
 
 	return a, nil
+}
+
+func (r Repo) FindAgencies(ctx context.Context, q dto.FindAgenciesQuery) (agcd []model.Agency, err error) {
+	sql := `
+	
+	`
 }

@@ -1,0 +1,69 @@
+package auth
+
+import (
+	"context"
+	"errors"
+	"log"
+
+	"github.com/sronnaim/wargareport-api/internal/apierror"
+	"github.com/sronnaim/wargareport-api/internal/dto"
+	"github.com/sronnaim/wargareport-api/internal/repo"
+	"github.com/sronnaim/wargareport-api/internal/service"
+	"github.com/sronnaim/wargareport-api/pkg/a2id"
+	"github.com/sronnaim/wargareport-api/pkg/jwt"
+)
+
+type Service struct {
+	ssnRepo repo.Session
+	accRepo repo.Account
+	cfgHash *a2id.HashConfig
+}
+
+func NewService(ssnRepo repo.Session, accRepo repo.Account, cfgHash *a2id.HashConfig) service.Auth {
+	return Service{
+		ssnRepo: ssnRepo,
+		accRepo: accRepo,
+		cfgHash: cfgHash,
+	}
+}
+
+func (s Service) Login(ctx context.Context, jwtm jwt.JWTManager, b dto.LoginBody) (jwt string, err error) {
+	acc, err := s.accRepo.FindByEmail(ctx, b.Email)
+
+	if err != nil {
+		return jwt, err
+	}
+
+	if err = s.cfgHash.ComparePwd(acc.PwdHash, b.Pwd); err != nil {
+		if errors.Is(err, a2id.ErrMismatchedHash) {
+			return "", apierror.ErrInvalidCred
+		}
+
+		log.Println()
+		return "", apierror.ErrInternalError
+	}
+
+	jwt, err = jwtm.GenJWT(jwtm.NewClaims(acc.ID.String(), acc.Role))
+	if err != nil {
+		log.Println(err.Error())
+		return "", apierror.ErrInternalError
+	}
+
+	if err = s.ssnRepo.Create(ctx, jwt, acc.ID); err != nil {
+		return "", err
+	}
+
+	return jwt, nil
+}
+
+func (s Service) Logout(ctx context.Context, jwt string) error {
+	if err := s.ssnRepo.Verify(ctx, jwt); err != nil {
+		return err
+	}
+
+	return s.ssnRepo.Revoke(ctx, jwt)
+}
+
+func (s Service) Verify(ctx context.Context, jwt string) error {
+	return s.ssnRepo.Verify(ctx, jwt)
+}

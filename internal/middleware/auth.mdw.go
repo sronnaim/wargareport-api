@@ -8,12 +8,12 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/model"
-	"github.com/sronnaim/wargareport-api/internal/pkg/jwt"
 	"github.com/sronnaim/wargareport-api/internal/service"
 	r "github.com/sronnaim/wargareport-api/internal/utils/response"
+	"github.com/sronnaim/wargareport-api/pkg/jwt"
 )
 
-func RequireAuth(jm jwt.JWTManager, as service.AuthService) gin.HandlerFunc {
+func RequireAuth(jwtm jwt.JWTManager, authSrv service.Auth) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		parts := strings.Split(ctx.GetHeader("Authorization"), " ")
 
@@ -23,7 +23,7 @@ func RequireAuth(jm jwt.JWTManager, as service.AuthService) gin.HandlerFunc {
 			return
 		}
 
-		if err := as.Verify(ctx.Request.Context(), parts[1]); err != nil {
+		if err := authSrv.Verify(ctx.Request.Context(), parts[1]); err != nil {
 			if errors.Is(err, apierror.ErrUnauthenticated) {
 				r.RespondWithError(ctx, http.StatusUnauthorized, err.Error())
 				ctx.Abort()
@@ -35,11 +35,11 @@ func RequireAuth(jm jwt.JWTManager, as service.AuthService) gin.HandlerFunc {
 			return
 		}
 
-		claims, err := jm.VerifyJWT(parts[1])
+		claims, err := jwtm.VerifyJWT(parts[1])
 
 		if err != nil {
 			if errors.Is(err, apierror.ErrUnauthenticated) {
-				as.Logout(ctx, parts[1])
+				authSrv.Logout(ctx, parts[1])
 				r.RespondWithError(ctx, http.StatusUnauthorized, err.Error())
 				ctx.Abort()
 				return

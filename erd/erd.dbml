@@ -1,0 +1,252 @@
+Table accounts {
+  id uuid [pk, default: `gen_random_uuid()`]
+  email varchar(100) [unique, not null]
+  password_hash varchar(255) [not null]
+  role account_roles [not null]
+  created_at timestamptz [default: `now()`]
+}
+
+Enum account_roles {
+  "citizen"
+  "admin"
+  "officer"
+}
+
+Table citizens {
+  account_id uuid [pk]
+  full_name varchar(200) [not null]
+  phone varchar(16) [unique, not null]
+  avatar text
+  nik char(16) [unique]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table admins {
+  account_id uuid [pk]
+  full_name varchar(200) [not null]
+}
+
+Table officers {
+  account_id uuid [pk]
+  full_name varchar(200) [not null]
+  agency_id uuid [not null]
+  level officer_levels [default: officer_levels.officer]
+  badge_id varchar(15) [unique, not null]
+  deactivated_at timestamptz
+}
+
+Enum officer_levels {
+  "lead"
+  "officer"
+}
+
+Table notif_preferences {
+  citizen_id uuid [pk]
+  status_updates bool [default: false]
+  urgent_alerts bool [default: false]
+  weekly_digest bool [default: false]
+}
+
+Table reports {
+  id varchar(13) [pk]
+  title varchar(200) [not null]
+  details text [not null]
+  is_anon bool [default: false]
+  district_id uuid [not null]
+  category_id smallint [not null]
+  address text [not null]
+  long decimal(9,6) [not null]
+  lat decimal(9,6) [not null]
+  full_name varchar(200) [not null]
+  email varchar(100) [not null]
+  phone varchar(16)
+  status_id smallint [not null, default: 1]
+  email_alert bool [default: true]
+  sms_alert bool [default: true]
+  citizen_id uuid [not null]
+  officer_id uuid
+  agency_id uuid
+  priority report_priorities [default: 'standard']
+  due_at timestamptz
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Enum report_priorities {
+  "normal"
+  "high"
+  "low"
+}
+
+Table upvotes {
+  citizen_id uuid [not null]
+  report_id varchar(13) [not null]
+  created_at timestamptz [default: `now()`]
+
+  indexes {
+    (citizen_id, report_id) [pk]
+  }
+
+}
+
+Table districts {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(200) [not null]
+  regency_id uuid [not null]
+  location point [not null]
+}
+
+Table regencies {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(200) [not null]
+}
+
+Table evidences {
+  id uuid [pk, default: `gen_random_uuid()`]
+  filename varchar(200) [not null]
+  description varchar(200) [not null]
+  type evidence_types [not null]
+  size integer [not null]
+  url text [not null]
+  report_id varchar(13) [not null]
+  created_at timestamptz [default: `now()`]
+}
+
+Enum evidence_types {
+  "image"
+  "audio"
+  "video"
+}
+
+Table statuses {
+  id smallserial [pk]
+  label varchar(20) [unique, not null]
+  description varchar(200) [not null]
+  stage pipeline_stages [not null]
+}
+
+Enum pipeline_stages {
+  "submitted"
+  "verified"
+  "dispatched"
+  "fixed"
+}
+
+Table categories {
+  id smallserial [pk]
+  name varchar(100) [not null, unique]
+  label varchar(100) [not null]
+  description varchar(200) [not null]
+  sla_hours smallint [default: 24]
+  default_agency_id uuid [not null]
+  icon category_icons [default: category_icons.general]
+  deactivated_at timestamptz
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Enum category_icons {
+  "general"
+  "water"
+  "light"
+  "trash"
+  "tree"
+  "sound"
+  "building"
+}
+
+Table action_logs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  report_id varchar(13) [not null]
+  actor_id uuid [not null]
+  title varchar(200) [not null]
+  type event_types [not null]
+  from_status_id smallint
+  to_status_id smallint
+  is_public bool [default: true]
+  details jsonb
+  note text [default: '']
+  created_at timestamptz [default: `now()`]
+}
+
+Enum event_types {
+  "statement"
+  "status_change"
+  "dispatch"
+  "assignment"
+}
+
+Table agencies {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name varchar(100) [not null]
+  jurisdiction varchar(200) [not null]
+  phone varchar(16) [not null]
+  email varchar(100) [not null, unique]
+  address text [not null]
+  avg_response_day decimal(3,1) [default: 1]
+  created_at timestamptz [default: `now()`]
+  updated_at timestamptz [default: `now()`]
+}
+
+Table notifications {
+  id uuid [pk, default: `gen_random_uuid()`]
+  citizen_id uuid [not null]
+  type notif_types [not null]
+  report_id varchar(13) [not null]
+  report_status_id smallint [not null]
+  title varchar(100) [not null]
+  details jsonb
+  read_at timestamptz
+  created_at timestamptz [default: `now()`]
+}
+
+Enum notif_types {
+  "status"
+  "reply"
+}
+
+Ref: upvotes.report_id ?> reports.id
+
+Ref: upvotes.citizen_id ?> citizens.account_id
+
+Ref: citizens.account_id - notif_preferences.citizen_id
+
+Ref: reports.citizen_id ?> citizens.account_id
+
+Ref: accounts.id -? citizens.account_id
+
+Ref: accounts.id -? officers.account_id
+
+Ref: accounts.id -? admins.account_id
+
+Ref: reports.district_id ?> districts.id
+
+Ref: districts.regency_id ?> regencies.id
+
+Ref: evidences.report_id > reports.id
+
+Ref: reports.agency_id ?>? agencies.id
+
+Ref: reports.category_id ?> categories.id
+
+Ref: statuses.id <? reports.status_id
+
+Ref: action_logs.report_id > reports.id
+
+Ref: action_logs.actor_id ?> accounts.id
+
+Ref: action_logs.from_status_id ?>? statuses.id
+
+Ref: action_logs.to_status_id ?>? statuses.id
+
+Ref: notifications.citizen_id ?> citizens.account_id
+
+Ref: notifications.report_id > reports.id
+
+Ref: notifications.report_status_id ?> statuses.id
+
+Ref: reports.officer_id ?>? officers.account_id
+
+Ref: officers.agency_id ?> agencies.id
+
+Ref: categories.default_agency_id ?> agencies.id

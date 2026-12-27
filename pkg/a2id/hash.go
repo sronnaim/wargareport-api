@@ -12,41 +12,31 @@ import (
 
 type HashConfig struct {
 	threads uint8
-	time    uint32
+	iter    uint32
 	memory  uint32
 	keyLen  uint32
 	saltLen uint32
 }
 
-func NewHashConfig(threads uint8, time, memory, keyLen, saltLen uint32) *HashConfig {
+func NewHashConfig(threads uint8, iter, memory, keyLen, saltLen uint32) *HashConfig {
 	return &HashConfig{
 		threads: threads,
-		time:    time,
+		iter:    iter,
 		memory:  memory,
 		keyLen:  keyLen,
 		saltLen: saltLen,
 	}
 }
 
-func NewRecommendedHashConfig() *HashConfig {
-	return &HashConfig{
-		threads: 1,
-		time:    2,
-		memory:  65536,
-		keyLen:  32,
-		saltLen: 16,
-	}
-}
-
 func (h *HashConfig) GenHash(pwd string) string {
 	salt := h.genSalt()
-	hash := argon2.IDKey([]byte(pwd), salt, h.time, h.memory, h.threads, h.keyLen)
+	hash := argon2.IDKey([]byte(pwd), salt, h.iter, h.memory, h.threads, h.keyLen)
 
 	b64Salt := base64.RawStdEncoding.EncodeToString(salt)
 	b64Hash := base64.RawStdEncoding.EncodeToString(hash)
 
 	version := argon2.Version
-	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s", version, h.memory, h.time, h.threads, b64Salt, b64Hash)
+	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s", version, h.memory, h.iter, h.threads, b64Salt, b64Hash)
 }
 
 func (h *HashConfig) genSalt() []byte {
@@ -74,7 +64,7 @@ func (h *HashConfig) ComparePwd(hashedPwd, password string) error {
 		parts[3],
 		"m=%d,t=%d,p=%d",
 		&h.memory,
-		&h.time,
+		&h.iter,
 		&h.threads,
 	)
 
@@ -95,7 +85,7 @@ func (h *HashConfig) ComparePwd(hashedPwd, password string) error {
 	newHash := argon2.IDKey(
 		[]byte(password),
 		salt,
-		h.time,
+		h.iter,
 		h.memory,
 		h.threads,
 		uint32(len(hash)),

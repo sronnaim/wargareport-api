@@ -12,23 +12,23 @@ import (
 )
 
 type AgencyController struct {
-	ags service.AgencyService
+	agcServ service.Agency
 }
 
-func NewAgencyController(ags service.AgencyService) AgencyController {
+func NewAgencyController(agcSrv service.Agency) AgencyController {
 	return AgencyController{
-		ags: ags,
+		agcServ: agcSrv,
 	}
 }
 
-func (agc AgencyController) AgenciesPOSTHandler(ctx *gin.Context) {
+func (agc AgencyController) CreateAgency(ctx *gin.Context) {
 	var b dto.CreateAgencyBody
 	if err := ctx.ShouldBindBodyWithJSON(&b); err != nil {
 		r.RespondWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
 		return
 	}
 
-	if err := agc.ags.CreateAgency(ctx.Request.Context(), b); err != nil {
+	if err := agc.agcServ.CreateAgency(ctx.Request.Context(), b); err != nil {
 		if errors.Is(err, apierror.ErrDuplicateEmail) || errors.Is(err, apierror.ErrDuplicateAgencyName) {
 			r.RespondWithError(ctx, http.StatusConflict, err.Error())
 			return

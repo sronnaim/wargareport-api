@@ -4,11 +4,10 @@ import (
 	"log"
 
 	_ "github.com/joho/godotenv/autoload"
-	api "github.com/sronnaim/wargareport-api/internal"
 
 	_ "github.com/sronnaim/wargareport-api/docs"
-	swaggerFiles "github.com/swaggo/files"
-	ginSwagger "github.com/swaggo/gin-swagger"
+	"github.com/sronnaim/wargareport-api/internal/app"
+	"github.com/sronnaim/wargareport-api/internal/config"
 )
 
 // @title						WargaReport API
@@ -22,13 +21,11 @@ import (
 
 // @BasePath 					/
 func main() {
-	api, err := api.NewAPI()
+	cfg, err := config.NewConfig()
 
 	if err != nil {
-		log.Fatalf("Error initating API: %s", err.Error())
+		log.Fatalf("Config error: %s", err)
 	}
 
-	api.Handle("GET", "/docs/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
-
-	api.Run()
+	app.Run(cfg)
 }

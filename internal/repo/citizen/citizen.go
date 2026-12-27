@@ -1,4 +1,4 @@
-package repo
+package citizen
 
 import (
 	"context"
@@ -11,19 +11,20 @@ import (
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
+	"github.com/sronnaim/wargareport-api/internal/repo"
 )
 
-type CitizenRepo struct {
+type Repo struct {
 	db *pgxpool.Pool
 }
 
-func NewCitizenRepo(dbconn *pgxpool.Pool) CitizenRepo {
-	return CitizenRepo{
+func NewRepo(dbconn *pgxpool.Pool) repo.Citizen {
+	return Repo{
 		db: dbconn,
 	}
 }
 
-func (cr CitizenRepo) Create(ctx context.Context, b dto.CreateCitizenBody) error {
+func (r Repo) Create(ctx context.Context, b dto.CreateCitizenBody) error {
 	sql := `
 		WITH
 			new_acc AS (
@@ -47,7 +48,7 @@ func (cr CitizenRepo) Create(ctx context.Context, b dto.CreateCitizenBody) error
 		SELECT account_id
 		FROM new_citizen
 	`
-	tag, err := cr.db.Exec(ctx, sql, b.Email, b.Pwd, b.FullName, b.Phone, b.NIK)
+	tag, err := r.db.Exec(ctx, sql, b.Email, b.Pwd, b.FullName, b.Phone, b.NIK)
 
 	if err != nil || tag.RowsAffected() == 0 {
 		log.Println(err.Error())
@@ -57,7 +58,7 @@ func (cr CitizenRepo) Create(ctx context.Context, b dto.CreateCitizenBody) error
 	return nil
 }
 
-func (cr CitizenRepo) FindByEmail(ctx context.Context, email string) (model.Citizen, error) {
+func (r Repo) FindByEmail(ctx context.Context, email string) (model.Citizen, error) {
 	sql := `
 		SELECT a.id, a.email, a.role, c.full_name, a.password_hash, c.phone, c.avatar, c.nik, a.created_at, c.updated_at, n.status_updates, n.urgent_alerts, n.weekly_digest
 		FROM
@@ -69,7 +70,7 @@ func (cr CitizenRepo) FindByEmail(ctx context.Context, email string) (model.Citi
 	`
 
 	var c model.Citizen
-	row := cr.db.QueryRow(ctx, sql, strings.ToLower(email))
+	row := r.db.QueryRow(ctx, sql, strings.ToLower(email))
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -83,7 +84,7 @@ func (cr CitizenRepo) FindByEmail(ctx context.Context, email string) (model.Citi
 	return c, nil
 }
 
-func (cr CitizenRepo) FindByID(ctx context.Context, id string) (model.Citizen, error) {
+func (r Repo) FindByID(ctx context.Context, id string) (model.Citizen, error) {
 	sql := `
 		SELECT a.id, a.email, a.role, c.full_name, a.password_hash, c.phone, c.avatar, c.nik, a.created_at, c.updated_at, n.status_updates, n.urgent_alerts, n.weekly_digest
 		FROM
@@ -95,7 +96,7 @@ func (cr CitizenRepo) FindByID(ctx context.Context, id string) (model.Citizen, e
 	`
 
 	var c model.Citizen
-	row := cr.db.QueryRow(ctx, sql, id)
+	row := r.db.QueryRow(ctx, sql, id)
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -109,7 +110,7 @@ func (cr CitizenRepo) FindByID(ctx context.Context, id string) (model.Citizen, e
 	return c, nil
 }
 
-func (cr CitizenRepo) FindByNIK(ctx context.Context, nik string) (model.Citizen, error) {
+func (r Repo) FindByNIK(ctx context.Context, nik string) (model.Citizen, error) {
 	sql := `
 		SELECT a.id, a.email, a.role, c.full_name, a.password_hash, c.phone, c.avatar, c.nik, a.created_at, c.updated_at, n.status_updates, n.urgent_alerts, n.weekly_digest
 		FROM
@@ -121,7 +122,7 @@ func (cr CitizenRepo) FindByNIK(ctx context.Context, nik string) (model.Citizen,
 	`
 
 	var c model.Citizen
-	row := cr.db.QueryRow(ctx, sql, nik)
+	row := r.db.QueryRow(ctx, sql, nik)
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -135,7 +136,7 @@ func (cr CitizenRepo) FindByNIK(ctx context.Context, nik string) (model.Citizen,
 	return c, nil
 }
 
-func (cr CitizenRepo) FindByPhone(ctx context.Context, phone string) (model.Citizen, error) {
+func (r Repo) FindByPhone(ctx context.Context, phone string) (model.Citizen, error) {
 	sql := `
 		SELECT a.id, a.email, a.role, c.full_name, a.password_hash, c.phone, c.avatar, c.nik, a.created_at, c.updated_at, n.status_updates, n.urgent_alerts, n.weekly_digest
 		FROM
@@ -147,7 +148,7 @@ func (cr CitizenRepo) FindByPhone(ctx context.Context, phone string) (model.Citi
 	`
 
 	var c model.Citizen
-	row := cr.db.QueryRow(ctx, sql, phone)
+	row := r.db.QueryRow(ctx, sql, phone)
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {

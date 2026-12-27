@@ -1,0 +1,26 @@
+package service
+
+import (
+	"context"
+
+	"github.com/sronnaim/wargareport-api/internal/dto"
+	"github.com/sronnaim/wargareport-api/pkg/a2id"
+	"github.com/sronnaim/wargareport-api/pkg/jwt"
+)
+
+type (
+	Auth interface {
+		Login(ctx context.Context, jwtm jwt.JWTManager, b dto.LoginBody) (jwt string, err error)
+		Logout(ctx context.Context, jwt string) error
+		Verify(ctx context.Context, jwt string) error
+	}
+
+	Agency interface {
+		CreateAgency(ctx context.Context, b dto.CreateAgencyBody) error
+	}
+
+	Citizen interface {
+		RegisterCitizen(ctx context.Context, a2id *a2id.HashConfig, b dto.CreateCitizenBody) error
+		GetProfile(ctx context.Context, id string) (dto.Citizen, error)
+	}
+)
