@@ -19,6 +19,7 @@ type (
 		FindByID(ctx context.Context, id string) (model.Agency, error)
 		FindBYName(ctx context.Context, name string) (model.Agency, error)
 		FindByEmail(ctx context.Context, email string) (model.Agency, error)
+		FindAgencies(ctx context.Context, q dto.FindAgenciesQuery) ([]model.Agency, error)
 	}
 
 	Citizen interface {

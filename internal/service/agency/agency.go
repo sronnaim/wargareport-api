@@ -58,8 +58,20 @@ func (s Service) GetAgencyByID(ctx context.Context, id string) (agc dto.Agency, 
 	return toAgencyDTO(magc), err
 }
 
-func (s Service) GetAgencies(ctx context.Context, query dto.FindAgenciesQuery) (agcs []dto.Agency, err error) {
-	q := ct
+func (s Service) GetAgencies(ctx context.Context, q dto.FindAgenciesQuery) ([]dto.Agency, error) {
+	as, err := s.agcRepo.FindAgencies(ctx, q)
+
+	if err != nil {
+		return nil, err
+	}
+
+	agencies := make([]dto.Agency, 0, len(as))
+
+	for _, a := range as {
+		agencies = append(agencies, toAgencyDTO(a))
+	}
+
+	return agencies, nil
 }
 
 func toAgencyDTO(magc model.Agency) dto.Agency {

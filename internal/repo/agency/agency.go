@@ -145,6 +145,37 @@ func (r Repo) FindByEmail(ctx context.Context, email string) (model.Agency, erro
 
 func (r Repo) FindAgencies(ctx context.Context, q dto.FindAgenciesQuery) (agcd []model.Agency, err error) {
 	sql := `
-	
+		SELECT id,
+			name,
+			jurisdiction,
+			phone,
+			email,
+			address,
+			avg_response_day,
+			created_at,
+			updated_at
+		FROM agencies
+		WHERE LOWER(name) LIKE '%'|| LOWER($1) || '%'
+			OR LOWER(jurisdiction) LIKE '%'|| LOWER($1) || '%'
+		ORDER BY name ASC
+		LIMIT $2
+		OFFSET $3
 	`
+
+	as := make([]model.Agency, 0, q.Limit)
+
+	rows, _ := r.db.Query(ctx, sql, q.Query, q.Limit, q.Offset)
+
+	for rows.Next() {
+		var a model.Agency
+		dest := []any{&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt}
+		if err := rows.Scan(dest...); err != nil {
+			log.Println(err)
+			return as, apierror.ErrInternalError
+		}
+
+		as = append(as, a)
+	}
+
+	return as, nil
 }

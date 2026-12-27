@@ -21,14 +21,14 @@ func NewAgencyController(agcSrv service.Agency) AgencyController {
 	}
 }
 
-func (agc AgencyController) CreateAgency(ctx *gin.Context) {
+func (c AgencyController) CreateAgency(ctx *gin.Context) {
 	var b dto.CreateAgencyBody
 	if err := ctx.ShouldBindBodyWithJSON(&b); err != nil {
 		r.RespondWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
 		return
 	}
 
-	if err := agc.agcServ.CreateAgency(ctx.Request.Context(), b); err != nil {
+	if err := c.agcServ.CreateAgency(ctx.Request.Context(), b); err != nil {
 		if errors.Is(err, apierror.ErrDuplicateEmail) || errors.Is(err, apierror.ErrDuplicateAgencyName) {
 			r.RespondWithError(ctx, http.StatusConflict, err.Error())
 			return
@@ -39,4 +39,23 @@ func (agc AgencyController) CreateAgency(ctx *gin.Context) {
 	}
 
 	r.RespondWithData(ctx, http.StatusCreated, "agency creation success", nil)
+}
+
+func (c AgencyController) GetAgencies(ctx *gin.Context) {
+	var q dto.FindAgenciesQuery
+	if err := ctx.ShouldBindQuery(&q); err != nil {
+		r.RespondWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
+		ctx.Abort()
+		return
+	}
+
+	agencies, err := c.agcServ.GetAgencies(ctx.Request.Context(), q)
+
+	if err != nil {
+		r.RespondWithError(ctx, http.StatusInternalServerError, err.Error())
+		ctx.Abort()
+		return
+	}
+
+	r.RespondWithData(ctx, http.StatusOK, "OK", agencies)
 }

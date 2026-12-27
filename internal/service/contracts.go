@@ -10,13 +10,14 @@ import (
 
 type (
 	Auth interface {
-		Login(ctx context.Context, jwtm jwt.JWTManager, b dto.LoginBody) (jwt string, err error)
+		Login(ctx context.Context, jwtm jwt.JWTManager, b dto.LoginBody) (string, error)
 		Logout(ctx context.Context, jwt string) error
 		Verify(ctx context.Context, jwt string) error
 	}
 
 	Agency interface {
 		CreateAgency(ctx context.Context, b dto.CreateAgencyBody) error
+		GetAgencies(ctx context.Context, q dto.FindAgenciesQuery) ([]dto.Agency, error)
 	}
 
 	Citizen interface {
