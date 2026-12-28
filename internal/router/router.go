@@ -47,6 +47,7 @@ func initCategoryRouter(r *gin.RouterGroup, catSrv service.Category, authSrv ser
 	g.GET("/", catCtl.GetCategories)
 	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), catCtl.AddCategory)
 
+	g.GET("/:id", catCtl.GetCategory)
 	g.PATCH("/:id", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), catCtl.UpdateCategory)
 }
 

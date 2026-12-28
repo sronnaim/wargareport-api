@@ -2,7 +2,9 @@ package category
 
 import (
 	"context"
+	"errors"
 
+	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
 	"github.com/sronnaim/wargareport-api/internal/repo"
@@ -39,6 +41,20 @@ func (s Service) GetMany(ctx context.Context, q dto.FindCategoryQuery) (cs []dto
 	}
 
 	return
+}
+
+func (s Service) GetOne(ctx context.Context, id uint8) (dto.Category, error) {
+	cat, err := s.catRepo.FindByID(ctx, id)
+
+	if err != nil {
+		if errors.Is(err, apierror.ErrResourceNotFound) {
+			return dto.Category{}, apierror.ErrCategoryNotFound
+		}
+
+		return dto.Category{}, err
+	}
+
+	return toCatDTO(cat), nil
 }
 
 func (s Service) UpdateOne(ctx context.Context, id uint8, ub dto.UpdateCategoryBody) error {

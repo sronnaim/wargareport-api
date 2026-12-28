@@ -66,6 +66,28 @@ func (ctl CategoryController) GetCategories(ctx *gin.Context) {
 	r.RespondWithData(ctx, http.StatusOK, "ok", cs)
 }
 
+func (ctl CategoryController) GetCategory(ctx *gin.Context) {
+	id, err := strconv.Atoi(ctx.Param("id"))
+	if err != nil || id < 1 {
+		r.AbortWithError(ctx, http.StatusBadRequest, "invalid category id")
+		return
+	}
+
+	cat, err := ctl.catSrv.GetOne(ctx, uint8(id))
+
+	if err != nil {
+		if errors.Is(err, apierror.ErrCategoryNotFound) {
+			r.AbortWithError(ctx, http.StatusNotFound, err.Error())
+			return
+		}
+
+		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	r.RespondWithData(ctx, http.StatusOK, "ok", cat)
+}
+
 func (ctl CategoryController) UpdateCategory(ctx *gin.Context) {
 	id, err := strconv.Atoi(ctx.Param("id"))
 	if err != nil || id < 1 {
