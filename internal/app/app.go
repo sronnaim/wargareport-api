@@ -10,12 +10,14 @@ import (
 	"github.com/sronnaim/wargareport-api/internal/config"
 	accr "github.com/sronnaim/wargareport-api/internal/repo/account"
 	agcr "github.com/sronnaim/wargareport-api/internal/repo/agency"
-	"github.com/sronnaim/wargareport-api/internal/repo/citizen"
+	catr "github.com/sronnaim/wargareport-api/internal/repo/category"
+	ctzr "github.com/sronnaim/wargareport-api/internal/repo/citizen"
 	ssnr "github.com/sronnaim/wargareport-api/internal/repo/session"
 	"github.com/sronnaim/wargareport-api/internal/router"
 	"github.com/sronnaim/wargareport-api/internal/service"
 	agcs "github.com/sronnaim/wargareport-api/internal/service/agency"
 	auths "github.com/sronnaim/wargareport-api/internal/service/auth"
+	cats "github.com/sronnaim/wargareport-api/internal/service/category"
 	ctzs "github.com/sronnaim/wargareport-api/internal/service/citizen"
 	"github.com/sronnaim/wargareport-api/pkg/a2id"
 	"github.com/sronnaim/wargareport-api/pkg/jwt"
@@ -25,18 +27,21 @@ type services struct {
 	agcSrv  service.Agency
 	authSrv service.Auth
 	ctzSrv  service.Citizen
+	catSrv  service.Category
 }
 
 func initServices(pg *pgxpool.Pool, jwtm jwt.JWTManager, cfgHash *a2id.HashConfig) services {
 	agcRepo := agcr.NewRepo(pg)
 	ssnRepo := ssnr.NewRepo(pg)
 	accRepo := accr.NewRepo(pg)
-	ctzRepo := citizen.NewRepo(pg)
+	ctzRepo := ctzr.NewRepo(pg)
+	catRepo := catr.NewRepo(pg)
 
 	return services{
 		agcSrv:  agcs.NewService(agcRepo),
 		authSrv: auths.NewService(ssnRepo, accRepo, cfgHash),
 		ctzSrv:  ctzs.NewService(ctzRepo),
+		catSrv:  cats.NewService(catRepo),
 	}
 }
 
@@ -56,7 +61,7 @@ func Run(cfg *config.Config) {
 	services := initServices(pg, jwtm, cfgHash)
 
 	httpServer := gin.Default()
-	router.RegisterMainRouter(httpServer, services.authSrv, services.agcSrv, services.ctzSrv, cfg, jwtm)
+	router.RegisterMainRouter(httpServer, services.authSrv, services.agcSrv, services.ctzSrv, services.catSrv, cfg, jwtm)
 
 	httpServer.Run(":" + cfg.App.Port)
 }

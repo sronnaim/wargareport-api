@@ -22,6 +22,10 @@ type (
 		UpdateAgency(ctx context.Context, id string, ub dto.UpdateAgencyBody) error
 	}
 
+	Category interface {
+		Add(ctx context.Context, cb dto.CreateCategoryBody) error
+	}
+
 	Citizen interface {
 		RegisterCitizen(ctx context.Context, a2id *a2id.HashConfig, b dto.CreateCitizenBody) error
 		GetProfile(ctx context.Context, id string) (dto.Citizen, error)

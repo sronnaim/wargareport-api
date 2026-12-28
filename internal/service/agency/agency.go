@@ -59,7 +59,7 @@ func (s Service) GetAgencyByID(ctx context.Context, id string) (agc dto.Agency, 
 }
 
 func (s Service) GetAgencies(ctx context.Context, q dto.FindAgenciesQuery) ([]dto.Agency, error) {
-	as, err := s.agcRepo.FindAgencies(ctx, q)
+	as, err := s.agcRepo.FindMany(ctx, q)
 
 	if err != nil {
 		return nil, err
@@ -99,7 +99,7 @@ func (s Service) UpdateAgency(ctx context.Context, id string, ub dto.UpdateAgenc
 		}
 	}
 
-	if err := s.agcRepo.UpdateAgency(ctx, id, ub); err != nil {
+	if err := s.agcRepo.Update(ctx, id, ub); err != nil {
 		return err
 	}
 

@@ -40,7 +40,7 @@ CREATE TABLE agencies (
 CREATE TABLE categories (
     id                smallserial PRIMARY KEY,
     name              varchar(100) NOT NULL UNIQUE,
-    label             varchar(100) NOT NULL,
+    label             varchar(100) NOT NULL UNIQUE,
     description       varchar(200) NOT NULL,
     sla_hours         smallint DEFAULT 24,
     default_agency_id uuid NOT NULL REFERENCES agencies (id),

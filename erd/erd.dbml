@@ -135,7 +135,7 @@ Enum pipeline_stages {
 Table categories {
   id smallserial [pk]
   name varchar(100) [not null, unique]
-  label varchar(100) [not null]
+  label varchar(100) [not null, unique]
   description varchar(200) [not null]
   sla_hours smallint [default: 24]
   default_agency_id uuid [not null]

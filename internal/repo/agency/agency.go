@@ -143,7 +143,7 @@ func (r Repo) FindByEmail(ctx context.Context, email string) (model.Agency, erro
 	return a, nil
 }
 
-func (r Repo) FindAgencies(ctx context.Context, q dto.FindAgenciesQuery) (agcd []model.Agency, err error) {
+func (r Repo) FindMany(ctx context.Context, q dto.FindAgenciesQuery) (agcd []model.Agency, err error) {
 	sql := `
 		SELECT id,
 			name,
@@ -180,7 +180,7 @@ func (r Repo) FindAgencies(ctx context.Context, q dto.FindAgenciesQuery) (agcd [
 	return as, nil
 }
 
-func (r Repo) UpdateAgency(ctx context.Context, id string, ub dto.UpdateAgencyBody) error {
+func (r Repo) Update(ctx context.Context, id string, ub dto.UpdateAgencyBody) error {
 	sql := `
         UPDATE agencies
         SET name             = COALESCE($2, name),

@@ -1,0 +1,43 @@
+package controller
+
+import (
+	"errors"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+	"github.com/sronnaim/wargareport-api/internal/apierror"
+	"github.com/sronnaim/wargareport-api/internal/dto"
+	"github.com/sronnaim/wargareport-api/internal/service"
+	r "github.com/sronnaim/wargareport-api/internal/utils/response"
+)
+
+type CategoryController struct {
+	catSrv service.Category
+}
+
+func NewCategoryController(catSrv service.Category) CategoryController {
+	return CategoryController{
+		catSrv: catSrv,
+	}
+}
+
+func (ctl CategoryController) AddCategory(ctx *gin.Context) {
+	var cb dto.CreateCategoryBody
+
+	if err := ctx.ShouldBindBodyWithJSON(&cb); err != nil {
+		r.AbortWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
+		return
+	}
+
+	if err := ctl.catSrv.Add(ctx.Request.Context(), cb); err != nil {
+		if errors.Is(err, apierror.ErrDuplicateCategoryLabel) || errors.Is(err, apierror.ErrDuplicateCategoryName) {
+			r.AbortWithError(ctx, http.StatusConflict, err.Error())
+			return
+		}
+
+		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	r.RespondWithData(ctx, http.StatusCreated, "category added", nil)
+}

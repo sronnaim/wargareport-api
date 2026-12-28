@@ -6,12 +6,12 @@ import (
 )
 
 type Category struct {
-	ID              uint16     `db:"id"`
+	ID              uint8      `db:"id"`
 	Name            string     `db:"name"`
 	Label           string     `db:"label"`
 	Description     string     `db:"description"`
-	SLAHours        uint16     `db:"sla_hours"`
-	DefaultAgencyID uuid.UUID  `db:"default_agency_id"`
+	SLAHours        uint8      `db:"sla_hours"`
+	DefaultAgencyID *uuid.UUID `db:"default_agency_id"`
 	Icon            CatIcon    `db:"icon"`
 	DeactivatedAt   *time.Time `db:"deactivated_at"`
 	CreatedAt       time.Time  `db:"created_at"`

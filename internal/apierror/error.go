@@ -23,3 +23,7 @@ var ErrUnauthenticated = errors.New("unauthenticated")
 var ErrAgencyNotFound = errors.New("agency does not exist")
 
 var ErrDuplicateAgencyName = errors.New("agency name already used")
+
+var ErrCategoryNotFound = errors.New("report category does not exist")
+var ErrDuplicateCategoryName = errors.New("category name already exists")
+var ErrDuplicateCategoryLabel = errors.New("category label already exists")

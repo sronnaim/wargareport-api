@@ -19,8 +19,16 @@ type (
 		FindByID(ctx context.Context, id string) (model.Agency, error)
 		FindByName(ctx context.Context, name string) (model.Agency, error)
 		FindByEmail(ctx context.Context, email string) (model.Agency, error)
-		FindAgencies(ctx context.Context, q dto.FindAgenciesQuery) ([]model.Agency, error)
-		UpdateAgency(ctx context.Context, id string, ub dto.UpdateAgencyBody) error
+		FindMany(ctx context.Context, q dto.FindAgenciesQuery) ([]model.Agency, error)
+		Update(ctx context.Context, id string, ub dto.UpdateAgencyBody) error
+	}
+
+	Category interface {
+		Create(ctx context.Context, cb dto.CreateCategoryBody) error
+		FindMany(ctx context.Context, q dto.FindCategoryQuery) ([]model.Category, error)
+		FindByID(ctx context.Context, id uint8) (model.Category, error)
+		FindByName(ctx context.Context, name string) (model.Category, error)
+		FindByLabel(ctx context.Context, label string) (model.Category, error)
 	}
 
 	Citizen interface {

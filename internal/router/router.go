@@ -39,7 +39,15 @@ func initCitizenRouter(r *gin.RouterGroup, ctzSrv service.Citizen, a2id *a2id.Ha
 	g.GET("/:id", ctzCtl.GetCitizenProfile)
 }
 
-func RegisterMainRouter(httpServer *gin.Engine, authSrv service.Auth, agcSrv service.Agency, ctzSrv service.Citizen, cfg *config.Config, jwtm jwt.JWTManager) {
+func initCategoryRouter(r *gin.RouterGroup, catSrv service.Category, authSrv service.Auth, jwtm jwt.JWTManager) {
+	catCtl := controller.NewCategoryController(catSrv)
+
+	g := r.Group("/categories")
+
+	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), catCtl.AddCategory)
+}
+
+func RegisterMainRouter(httpServer *gin.Engine, authSrv service.Auth, agcSrv service.Agency, ctzSrv service.Citizen, catSrv service.Category, cfg *config.Config, jwtm jwt.JWTManager) {
 	a2id := a2id.NewHashConfig(cfg.A2ID.Threads, cfg.A2ID.Iter, cfg.A2ID.Memory, cfg.A2ID.KeyLen, cfg.A2ID.SaltLen)
 
 	root := httpServer.Group("/", middleware.Cors(middleware.CorsConfig{
@@ -51,4 +59,5 @@ func RegisterMainRouter(httpServer *gin.Engine, authSrv service.Auth, agcSrv ser
 	initAuthRouter(root, authSrv, jwtm)
 	initAgencyRouter(root, agcSrv, authSrv, jwtm)
 	initCitizenRouter(root, ctzSrv, a2id)
+	initCategoryRouter(root, catSrv, authSrv, jwtm)
 }
