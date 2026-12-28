@@ -15,7 +15,7 @@ type CreateAgencyBody struct {
 
 type FindAgenciesQuery struct {
 	Query  string `form:"q"`
-	Limit  uint8  `form:"limit,default=10" binding:"min=1,max=50"`
+	Limit  uint8  `form:"limit,default=10" binding:"gte=1,lte=50"`
 	Offset uint   `form:"offset,default=0"`
 }
 

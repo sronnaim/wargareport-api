@@ -47,6 +47,20 @@ func (s Service) Add(ctx context.Context, cb dto.CreateCategoryBody) error {
 	return nil
 }
 
+func (s Service) GetMany(ctx context.Context, q dto.FindCategoryQuery) (cs []dto.Category, err error) {
+	mcs, err := s.catRepo.FindMany(ctx, q)
+
+	if err != nil {
+		return
+	}
+
+	for _, c := range mcs {
+		cs = append(cs, toCatDTO(c))
+	}
+
+	return
+}
+
 func toCatDTO(cm model.Category) dto.Category {
 	var daid *string
 

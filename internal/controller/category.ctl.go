@@ -41,3 +41,21 @@ func (ctl CategoryController) AddCategory(ctx *gin.Context) {
 
 	r.RespondWithData(ctx, http.StatusCreated, "category added", nil)
 }
+
+func (ctl CategoryController) GetCategories(ctx *gin.Context) {
+	var q dto.FindCategoryQuery
+
+	if err := ctx.ShouldBindQuery(&q); err != nil {
+		r.AbortWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
+		return
+	}
+
+	cs, err := ctl.catSrv.GetMany(ctx.Request.Context(), q)
+
+	if err != nil {
+		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	r.RespondWithData(ctx, http.StatusOK, "ok", cs)
+}

@@ -46,7 +46,47 @@ func (r Repo) Create(ctx context.Context, cb dto.CreateCategoryBody) error {
 }
 
 func (r Repo) FindMany(ctx context.Context, q dto.FindCategoryQuery) ([]model.Category, error) {
-	return nil, nil
+	sql := `
+		SELECT id,
+			name,
+			label,
+			description,
+			sla_hours,
+			default_agency_id,
+			icon,
+			deactivated_at,
+			created_at,
+			updated_at
+		FROM categories
+		WHERE LOWER(name) LIKE '%' || $1 || '%'
+			OR LOWER(label) LIKE '%' || $1 || '%'
+			OR LOWER(description) LIKE '%' || $1 || '%'
+		ORDER BY name ASC
+		LIMIT $2
+		OFFSET $3
+	`
+
+	args := []any{q.Query, q.Limit, q.Offset}
+	rows, err := r.db.Query(ctx, sql, args...)
+
+	if err != nil {
+		log.Println(err)
+		return nil, apierror.ErrInternalError
+	}
+
+	cs := make([]model.Category, 0, q.Limit)
+
+	for rows.Next() {
+		var c model.Category
+		if err := rows.Scan(&c.ID, &c.Name, &c.Label, &c.Description, &c.SLAHours, &c.DefaultAgencyID, &c.Icon, &c.DeactivatedAt, &c.CreatedAt, &c.UpdatedAt); err != nil {
+			log.Println(err)
+			return nil, apierror.ErrInternalError
+		}
+
+		cs = append(cs, c)
+	}
+
+	return cs, nil
 }
 
 func (r Repo) FindByID(ctx context.Context, id uint8) (model.Category, error) {
