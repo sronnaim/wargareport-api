@@ -22,7 +22,7 @@ func NewService(agcRepo repo.Agency) service.Agency {
 }
 
 func (s Service) CreateAgency(ctx context.Context, b dto.CreateAgencyBody) error {
-	a, err := s.agcRepo.FindBYName(ctx, b.Name)
+	a, err := s.agcRepo.FindByName(ctx, b.Name)
 	if err != nil && !errors.Is(err, apierror.ErrAgencyNotFound) {
 		return apierror.ErrInternalError
 	}
@@ -75,6 +75,30 @@ func (s Service) GetAgencies(ctx context.Context, q dto.FindAgenciesQuery) ([]dt
 }
 
 func (s Service) UpdateAgency(ctx context.Context, id string, ub dto.UpdateAgencyBody) error {
+	if ub.Name != nil {
+		a, err := s.agcRepo.FindByName(ctx, *ub.Name)
+
+		if err != nil && !errors.Is(err, apierror.ErrAgencyNotFound) {
+			return apierror.ErrInternalError
+		}
+
+		if a.Email != "" {
+			return apierror.ErrDuplicateAgencyName
+		}
+	}
+
+	if ub.Email != nil {
+		a, err := s.agcRepo.FindByEmail(ctx, *ub.Email)
+
+		if err != nil && !errors.Is(err, apierror.ErrAgencyNotFound) {
+			return apierror.ErrInternalError
+		}
+
+		if a.Email != "" {
+			return apierror.ErrDuplicateEmail
+		}
+	}
+
 	if err := s.agcRepo.UpdateAgency(ctx, id, ub); err != nil {
 		return err
 	}

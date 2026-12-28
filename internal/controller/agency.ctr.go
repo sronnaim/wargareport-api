@@ -93,6 +93,11 @@ func (c AgencyController) GetAgency(ctx *gin.Context) {
 			return
 		}
 
+		if errors.Is(err, apierror.ErrDuplicateAgencyName) || errors.Is(err, apierror.ErrDuplicateEmail) {
+			r.AbortWithError(ctx, http.StatusConflict, err.Error())
+			return
+		}
+
 		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
 		return
 	}

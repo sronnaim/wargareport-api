@@ -81,7 +81,7 @@ func (r Repo) FindByID(ctx context.Context, id string) (model.Agency, error) {
 	return a, nil
 }
 
-func (r Repo) FindBYName(ctx context.Context, name string) (model.Agency, error) {
+func (r Repo) FindByName(ctx context.Context, name string) (model.Agency, error) {
 	sql := `
 		SELECT
 			id,
@@ -95,7 +95,7 @@ func (r Repo) FindBYName(ctx context.Context, name string) (model.Agency, error)
 			updated_at
 		FROM agencies
 		WHERE
-			name = $1
+			LOWER(name) = $1
 	`
 	var a model.Agency
 	row := r.db.QueryRow(ctx, sql, strings.ToLower(name))
@@ -126,7 +126,7 @@ func (r Repo) FindByEmail(ctx context.Context, email string) (model.Agency, erro
 			updated_at
 		FROM agencies
 		WHERE
-			email = $1
+			LOWER(email) = $1
 	`
 	var a model.Agency
 	row := r.db.QueryRow(ctx, sql, strings.ToLower(email))

@@ -17,7 +17,7 @@ type (
 	Agency interface {
 		Create(ctx context.Context, b dto.CreateAgencyBody) error
 		FindByID(ctx context.Context, id string) (model.Agency, error)
-		FindBYName(ctx context.Context, name string) (model.Agency, error)
+		FindByName(ctx context.Context, name string) (model.Agency, error)
 		FindByEmail(ctx context.Context, email string) (model.Agency, error)
 		FindAgencies(ctx context.Context, q dto.FindAgenciesQuery) ([]model.Agency, error)
 		UpdateAgency(ctx context.Context, id string, ub dto.UpdateAgencyBody) error
