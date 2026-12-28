@@ -25,6 +25,7 @@ type (
 	Category interface {
 		Add(ctx context.Context, cb dto.CreateCategoryBody) error
 		GetMany(ctx context.Context, q dto.FindCategoryQuery) (cs []dto.Category, err error)
+		UpdateOne(ctx context.Context, id uint8, ub dto.UpdateCategoryBody) error
 	}
 
 	Citizen interface {

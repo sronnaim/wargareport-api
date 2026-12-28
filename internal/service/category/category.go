@@ -41,6 +41,14 @@ func (s Service) GetMany(ctx context.Context, q dto.FindCategoryQuery) (cs []dto
 	return
 }
 
+func (s Service) UpdateOne(ctx context.Context, id uint8, ub dto.UpdateCategoryBody) error {
+	if err := s.catRepo.Update(ctx, id, ub); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func toCatDTO(cm model.Category) dto.Category {
 	var daid *string
 

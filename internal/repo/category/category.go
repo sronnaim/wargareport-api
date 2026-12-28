@@ -146,3 +146,30 @@ func (r Repo) FindByLabel(ctx context.Context, label string) (model.Category, er
 
 	return c, nil
 }
+
+func (r Repo) Update(ctx context.Context, id uint8, ub dto.UpdateCategoryBody) error {
+	sql := `
+		UPDATE categories
+		SET name = COALESCE($2, name),
+				label = COALESCE($3, label),
+				description = COALESCE($4, description),
+				sla_hours = COALESCE($5, sla_hours),
+				default_agency_id = COALESCE($6, default_agency_id),
+				icon = COALESCE($7, icon),
+				updated_at = now()
+		WHERE id = $1
+	`
+
+	args := []any{id, ub.Name, ub.Label, ub.Description, ub.SLAHours, ub.DefaultAgencyID, ub.Icon}
+	tag, err := r.db.Exec(ctx, sql, args...)
+
+	if err != nil {
+		repo.MapError(err)
+	}
+
+	if tag.RowsAffected() == 0 {
+		return apierror.ErrCategoryNotFound
+	}
+
+	return nil
+}

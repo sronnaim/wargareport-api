@@ -29,6 +29,7 @@ type (
 		FindByID(ctx context.Context, id uint8) (model.Category, error)
 		FindByName(ctx context.Context, name string) (model.Category, error)
 		FindByLabel(ctx context.Context, label string) (model.Category, error)
+		Update(ctx context.Context, id uint8, ub dto.UpdateCategoryBody) error
 	}
 
 	Citizen interface {

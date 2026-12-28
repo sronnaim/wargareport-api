@@ -3,6 +3,7 @@ package controller
 import (
 	"errors"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
@@ -63,4 +64,35 @@ func (ctl CategoryController) GetCategories(ctx *gin.Context) {
 	}
 
 	r.RespondWithData(ctx, http.StatusOK, "ok", cs)
+}
+
+func (ctl CategoryController) UpdateCategory(ctx *gin.Context) {
+	id, err := strconv.Atoi(ctx.Param("id"))
+	if err != nil || id < 1 {
+		r.AbortWithError(ctx, http.StatusBadRequest, "invalid category id")
+		return
+	}
+	var ub dto.UpdateCategoryBody
+
+	if err := ctx.ShouldBindBodyWithJSON(&ub); err != nil {
+		r.AbortWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
+		return
+	}
+
+	if err := ctl.catSrv.UpdateOne(ctx.Request.Context(), uint8(id), ub); err != nil {
+		if errors.Is(err, apierror.ErrAgencyNotFound) {
+			r.AbortWithError(ctx, http.StatusNotFound, err.Error())
+			return
+		}
+
+		if errors.Is(err, apierror.ErrDuplicateCategoryLabel) || errors.Is(err, apierror.ErrDuplicateCategoryName) {
+			r.AbortWithError(ctx, http.StatusConflict, err.Error())
+			return
+		}
+
+		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	r.RespondWithData(ctx, http.StatusOK, "update success", nil)
 }
