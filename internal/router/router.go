@@ -17,6 +17,7 @@ func initAgencyRouter(r *gin.RouterGroup, agcSrv service.Agency, authSrv service
 	g.GET("/", agcCtl.GetAgencies)
 	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), agcCtl.CreateAgency)
 
+	g.GET("/:id", agcCtl.GetAgency)
 	g.PATCH("/:id", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), agcCtl.UpdateAgency)
 }
 

@@ -57,7 +57,7 @@ func (c AgencyController) GetAgencies(ctx *gin.Context) {
 		return
 	}
 
-	r.RespondWithData(ctx, http.StatusOK, "OK", agencies)
+	r.RespondWithData(ctx, http.StatusOK, "ok", agencies)
 }
 
 func (c AgencyController) UpdateAgency(ctx *gin.Context) {
@@ -80,4 +80,22 @@ func (c AgencyController) UpdateAgency(ctx *gin.Context) {
 	}
 
 	r.RespondWithData(ctx, http.StatusOK, "update success", nil)
+}
+
+func (c AgencyController) GetAgency(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	a, err := c.agcServ.GetAgencyByID(ctx.Request.Context(), id)
+
+	if err != nil {
+		if errors.Is(err, apierror.ErrAgencyNotFound) {
+			r.AbortWithError(ctx, http.StatusNotFound, err.Error())
+			return
+		}
+
+		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	r.RespondWithData(ctx, http.StatusOK, "ok", a)
 }
