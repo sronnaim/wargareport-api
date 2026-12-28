@@ -2,11 +2,9 @@ package agency
 
 import (
 	"context"
-	"errors"
 	"log"
 	"strings"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
@@ -39,11 +37,12 @@ func (r Repo) Create(ctx context.Context, b dto.CreateAgencyBody) error {
 	`
 	tag, err := r.db.Exec(ctx, sql, b.Name, b.Jurisdiction, b.Phone, strings.ToLower(b.Email), b.Address, b.AvgResponseDay)
 
-	if err != nil || tag.RowsAffected() == 0 {
-		if err != nil {
-			log.Println(err.Error())
-		}
+	if err != nil {
+		return repo.MapError(err)
+	}
 
+	if tag.RowsAffected() == 0 {
+		log.Println("insert into agencies affected no rows")
 		return apierror.ErrInternalError
 	}
 
@@ -70,12 +69,7 @@ func (r Repo) FindByID(ctx context.Context, id string) (model.Agency, error) {
 	row := r.db.QueryRow(ctx, sql, id)
 
 	if err := row.Scan(&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return a, apierror.ErrAgencyNotFound
-		}
-
-		log.Panicln(err.Error())
-		return a, apierror.ErrInternalError
+		return a, repo.MapError(err)
 	}
 
 	return a, nil
@@ -101,12 +95,7 @@ func (r Repo) FindByName(ctx context.Context, name string) (model.Agency, error)
 	row := r.db.QueryRow(ctx, sql, strings.ToLower(name))
 
 	if err := row.Scan(&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return a, apierror.ErrAgencyNotFound
-		}
-
-		log.Panicln(err.Error())
-		return a, apierror.ErrInternalError
+		return a, repo.MapError(err)
 	}
 
 	return a, nil
@@ -126,18 +115,13 @@ func (r Repo) FindByEmail(ctx context.Context, email string) (model.Agency, erro
 			updated_at
 		FROM agencies
 		WHERE
-			LOWER(email) = $1
+			email = $1
 	`
 	var a model.Agency
 	row := r.db.QueryRow(ctx, sql, strings.ToLower(email))
 
 	if err := row.Scan(&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return a, apierror.ErrAgencyNotFound
-		}
-
-		log.Panicln(err.Error())
-		return a, apierror.ErrInternalError
+		return a, repo.MapError(err)
 	}
 
 	return a, nil
@@ -155,8 +139,8 @@ func (r Repo) FindMany(ctx context.Context, q dto.FindAgenciesQuery) (agcd []mod
 			created_at,
 			updated_at
 		FROM agencies
-		WHERE LOWER(name) LIKE '%'|| LOWER($1) || '%'
-			OR LOWER(jurisdiction) LIKE '%'|| LOWER($1) || '%'
+		WHERE LOWER(name) LIKE '%'|| $1 || '%'
+			OR LOWER(jurisdiction) LIKE '%'|| $1 || '%'
 		ORDER BY name ASC
 		LIMIT $2
 		OFFSET $3
@@ -164,7 +148,7 @@ func (r Repo) FindMany(ctx context.Context, q dto.FindAgenciesQuery) (agcd []mod
 
 	as := make([]model.Agency, 0, q.Limit)
 
-	rows, _ := r.db.Query(ctx, sql, q.Query, q.Limit, q.Offset)
+	rows, _ := r.db.Query(ctx, sql, strings.ToLower(q.Query), q.Limit, q.Offset)
 
 	for rows.Next() {
 		var a model.Agency
@@ -192,11 +176,15 @@ func (r Repo) Update(ctx context.Context, id string, ub dto.UpdateAgencyBody) er
             updated_at       = now()
         WHERE id = $1
     `
+	if ub.Email != nil {
+		*ub.Email = strings.ToLower(*ub.Email)
+	}
+
 	args := []any{id, ub.Name, ub.Jurisdiction, ub.Phone, ub.Email, ub.Address, ub.AvgResponseDay}
 	tag, err := r.db.Exec(ctx, sql, args...)
+
 	if err != nil {
-		log.Println(err)
-		return apierror.ErrInternalError
+		return repo.MapError(err)
 	}
 
 	if tag.RowsAffected() == 0 {

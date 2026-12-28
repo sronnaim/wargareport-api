@@ -2,9 +2,7 @@ package category
 
 import (
 	"context"
-	"errors"
 
-	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
 	"github.com/sronnaim/wargareport-api/internal/repo"
@@ -22,25 +20,7 @@ func NewService(catRepo repo.Category) service.Category {
 }
 
 func (s Service) Add(ctx context.Context, cb dto.CreateCategoryBody) error {
-	a, err := s.catRepo.FindByName(ctx, cb.Name)
-	if err != nil && !errors.Is(err, apierror.ErrCategoryNotFound) {
-		return apierror.ErrInternalError
-	}
-
-	if a.ID != 0 {
-		return apierror.ErrDuplicateCategoryName
-	}
-
-	a, err = s.catRepo.FindByLabel(ctx, cb.Label)
-	if err != nil && !errors.Is(err, apierror.ErrCategoryNotFound) {
-		return apierror.ErrInternalError
-	}
-
-	if a.ID != 0 {
-		return apierror.ErrDuplicateCategoryLabel
-	}
-
-	if err = s.catRepo.Create(ctx, cb); err != nil {
+	if err := s.catRepo.Create(ctx, cb); err != nil {
 		return err
 	}
 

@@ -34,7 +34,12 @@ func (ctl AuthController) Login(ctx *gin.Context) {
 	jwt, err := ctl.authSrv.Login(ctx.Request.Context(), ctl.jwtm, b)
 
 	if err != nil {
-		if errors.Is(err, apierror.ErrAccNotFound) || errors.Is(err, apierror.ErrInvalidCred) {
+		if errors.Is(err, apierror.ErrAccNotFound) {
+			r.AbortWithError(ctx, http.StatusNotFound, err.Error())
+			return
+		}
+
+		if errors.Is(err, apierror.ErrInvalidCred) {
 			r.AbortWithError(ctx, http.StatusUnauthorized, err.Error())
 			return
 		}
@@ -56,9 +61,7 @@ func (ctl AuthController) Logout(ctx *gin.Context) {
 		return
 	}
 
-	err := ctl.authSrv.Logout(ctx.Request.Context(), jwt.(string))
-
-	if err != nil {
+	if err := ctl.authSrv.Logout(ctx.Request.Context(), jwt.(string)); err != nil {
 		if errors.Is(err, apierror.ErrUnauthenticated) {
 			r.AbortWithError(ctx, http.StatusUnauthorized, err.Error())
 			return

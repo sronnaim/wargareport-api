@@ -35,6 +35,11 @@ func (ctl CategoryController) AddCategory(ctx *gin.Context) {
 			return
 		}
 
+		if errors.Is(err, apierror.ErrAgencyNotFound) {
+			r.AbortWithError(ctx, http.StatusNotFound, err.Error())
+			return
+		}
+
 		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
 		return
 	}

@@ -30,7 +30,7 @@ type services struct {
 	catSrv  service.Category
 }
 
-func initServices(pg *pgxpool.Pool, jwtm jwt.JWTManager, cfgHash *a2id.HashConfig) services {
+func initServices(pg *pgxpool.Pool, cfgHash *a2id.HashConfig) services {
 	agcRepo := agcr.NewRepo(pg)
 	ssnRepo := ssnr.NewRepo(pg)
 	accRepo := accr.NewRepo(pg)
@@ -58,7 +58,7 @@ func Run(cfg *config.Config) {
 	jwtm := jwt.NewJWTManager(cfg.JWT.Issuer, cfg.JWT.Secret, cfg.JWT.Duration)
 	cfgHash := a2id.NewHashConfig(cfg.A2ID.Threads, cfg.A2ID.Iter, cfg.A2ID.Memory, cfg.A2ID.KeyLen, cfg.A2ID.SaltLen)
 
-	services := initServices(pg, jwtm, cfgHash)
+	services := initServices(pg, cfgHash)
 
 	httpServer := gin.Default()
 	router.RegisterMainRouter(httpServer, services.authSrv, services.agcSrv, services.ctzSrv, services.catSrv, cfg, jwtm)

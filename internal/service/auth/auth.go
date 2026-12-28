@@ -31,6 +31,10 @@ func (s Service) Login(ctx context.Context, jwtm jwt.JWTManager, b dto.LoginBody
 	acc, err := s.accRepo.FindByEmail(ctx, b.Email)
 
 	if err != nil {
+		if errors.Is(err, apierror.ErrResourceNotFound) {
+			err = apierror.ErrAccNotFound
+		}
+
 		return jwt, err
 	}
 
@@ -58,12 +62,30 @@ func (s Service) Login(ctx context.Context, jwtm jwt.JWTManager, b dto.LoginBody
 
 func (s Service) Logout(ctx context.Context, jwt string) error {
 	if err := s.ssnRepo.Verify(ctx, jwt); err != nil {
+		if errors.Is(err, apierror.ErrResourceNotFound) {
+			return apierror.ErrUnauthenticated
+		}
+	}
+
+	if err := s.ssnRepo.Revoke(ctx, jwt); err != nil {
+		if errors.Is(err, apierror.ErrResourceNotFound) {
+			return apierror.ErrUnauthenticated
+		}
+
 		return err
 	}
 
-	return s.ssnRepo.Revoke(ctx, jwt)
+	return nil
 }
 
 func (s Service) Verify(ctx context.Context, jwt string) error {
-	return s.ssnRepo.Verify(ctx, jwt)
+	if err := s.ssnRepo.Verify(ctx, jwt); err != nil {
+		if errors.Is(err, apierror.ErrResourceNotFound) {
+			return apierror.ErrUnauthenticated
+		}
+
+		return err
+	}
+
+	return nil
 }

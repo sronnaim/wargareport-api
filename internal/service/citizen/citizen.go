@@ -2,10 +2,7 @@ package citizen
 
 import (
 	"context"
-	"errors"
-	"uuid"
 
-	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
 	"github.com/sronnaim/wargareport-api/internal/repo"
@@ -24,38 +21,8 @@ func NewService(ctzRepo repo.Citizen) service.Citizen {
 }
 
 func (s Service) RegisterCitizen(ctx context.Context, a2id *a2id.HashConfig, b dto.CreateCitizenBody) error {
-	c, err := s.ctzRepo.FindByEmail(ctx, b.Email)
-	if err != nil && !errors.Is(err, apierror.ErrCitizenNotFound) {
-		return err
-	}
-
-	if uuid.Nil() != c.ID {
-		return apierror.ErrDuplicateEmail
-	}
-
-	c, err = s.ctzRepo.FindByPhone(ctx, b.Phone)
-	if err != nil && !errors.Is(err, apierror.ErrCitizenNotFound) {
-		return err
-	}
-
-	if uuid.Nil() != c.ID {
-		return apierror.ErrDuplicatePhone
-	}
-
-	if b.NIK != nil {
-		c, err = s.ctzRepo.FindByNIK(ctx, *b.NIK)
-		if err != nil && !errors.Is(err, apierror.ErrCitizenNotFound) {
-			return err
-		}
-
-		if uuid.Nil() != c.ID {
-			return apierror.ErrDuplicateNIK
-		}
-	}
-
 	b.Pwd = a2id.GenHash(b.Pwd)
-	err = s.ctzRepo.Create(ctx, b)
-	if err != nil {
+	if err := s.ctzRepo.Create(ctx, b); err != nil {
 		return err
 	}
 

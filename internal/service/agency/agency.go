@@ -2,9 +2,7 @@ package agency
 
 import (
 	"context"
-	"errors"
 
-	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
 	"github.com/sronnaim/wargareport-api/internal/repo"
@@ -22,27 +20,8 @@ func NewService(agcRepo repo.Agency) service.Agency {
 }
 
 func (s Service) CreateAgency(ctx context.Context, b dto.CreateAgencyBody) error {
-	a, err := s.agcRepo.FindByName(ctx, b.Name)
-	if err != nil && !errors.Is(err, apierror.ErrAgencyNotFound) {
-		return apierror.ErrInternalError
-	}
-
-	if a.Email != "" {
-		return apierror.ErrDuplicateAgencyName
-	}
-
-	_, err = s.agcRepo.FindByEmail(ctx, b.Email)
-	if err != nil && !errors.Is(err, apierror.ErrAgencyNotFound) {
-		return apierror.ErrInternalError
-	}
-
-	if a.Email != "" {
-		return apierror.ErrDuplicateEmail
-	}
-
-	err = s.agcRepo.Create(ctx, b)
-	if err != nil {
-		return apierror.ErrInternalError
+	if err := s.agcRepo.Create(ctx, b); err != nil {
+		return err
 	}
 
 	return nil
@@ -75,30 +54,6 @@ func (s Service) GetAgencies(ctx context.Context, q dto.FindAgenciesQuery) ([]dt
 }
 
 func (s Service) UpdateAgency(ctx context.Context, id string, ub dto.UpdateAgencyBody) error {
-	if ub.Name != nil {
-		a, err := s.agcRepo.FindByName(ctx, *ub.Name)
-
-		if err != nil && !errors.Is(err, apierror.ErrAgencyNotFound) {
-			return apierror.ErrInternalError
-		}
-
-		if a.Email != "" {
-			return apierror.ErrDuplicateAgencyName
-		}
-	}
-
-	if ub.Email != nil {
-		a, err := s.agcRepo.FindByEmail(ctx, *ub.Email)
-
-		if err != nil && !errors.Is(err, apierror.ErrAgencyNotFound) {
-			return apierror.ErrInternalError
-		}
-
-		if a.Email != "" {
-			return apierror.ErrDuplicateEmail
-		}
-	}
-
 	if err := s.agcRepo.Update(ctx, id, ub); err != nil {
 		return err
 	}

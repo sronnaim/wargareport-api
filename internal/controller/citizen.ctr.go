@@ -28,8 +28,8 @@ func (ctl CitizenController) GetCitizenProfile(ctx *gin.Context) {
 	c, err := ctl.ctzSrv.GetProfile(ctx.Request.Context(), id)
 
 	if err != nil {
-		if errors.Is(err, apierror.ErrCitizenNotFound) {
-			r.AbortWithError(ctx, http.StatusNotFound, "user does not exist")
+		if errors.Is(err, apierror.ErrResourceNotFound) {
+			r.AbortWithError(ctx, http.StatusNotFound, "citizen does not exist")
 			return
 		}
 
@@ -53,7 +53,7 @@ func (ctl CitizenController) RegisterCitizen(a2id *a2id.HashConfig) gin.HandlerF
 		err = ctl.ctzSrv.RegisterCitizen(ctx.Request.Context(), a2id, c)
 
 		if err != nil {
-			if errors.Is(err, apierror.ErrDuplicateEmail) || errors.Is(err, apierror.ErrDuplicatePhone) || errors.Is(err, apierror.ErrDuplicateNIK) {
+			if errors.Is(err, apierror.ErrDuplicateEmail) || errors.Is(err, apierror.ErrDuplicatePhone) || errors.Is(err, apierror.ErrDuplicateCitizenNIK) {
 				r.AbortWithError(ctx, http.StatusConflict, err.Error())
 				return
 			}

@@ -2,11 +2,9 @@ package category
 
 import (
 	"context"
-	"errors"
 	"log"
 	"strings"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
@@ -33,12 +31,12 @@ func (r Repo) Create(ctx context.Context, cb dto.CreateCategoryBody) error {
 	args := []any{cb.Name, cb.Label, cb.Description, cb.SLAHours, cb.DefaultAgencyID, cb.Icon}
 	tag, err := r.db.Exec(ctx, sql, args...)
 
-	if err != nil || tag.RowsAffected() == 0 {
-		if tag.RowsAffected() == 0 {
-			err = errors.New("insert category affected no rows")
-		}
+	if err != nil {
+		return repo.MapError(err)
+	}
 
-		log.Println(err)
+	if tag.RowsAffected() == 0 {
+		log.Println("insert into categories affected no rows")
 		return apierror.ErrInternalError
 	}
 
@@ -66,7 +64,7 @@ func (r Repo) FindMany(ctx context.Context, q dto.FindCategoryQuery) ([]model.Ca
 		OFFSET $3
 	`
 
-	args := []any{q.Query, q.Limit, q.Offset}
+	args := []any{strings.ToLower(q.Query), q.Limit, q.Offset}
 	rows, err := r.db.Query(ctx, sql, args...)
 
 	if err != nil {
@@ -103,12 +101,7 @@ func (r Repo) FindByID(ctx context.Context, id uint8) (model.Category, error) {
 	dest := []any{&c.ID, &c.Name, &c.Label, &c.Description, &c.SLAHours, &c.DefaultAgencyID, &c.Icon, &c.DeactivatedAt, &c.CreatedAt, &c.UpdatedAt}
 
 	if err := row.Scan(dest...); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return model.Category{}, apierror.ErrCategoryNotFound
-		}
-
-		log.Println(err)
-		return model.Category{}, apierror.ErrInternalError
+		repo.MapError(err)
 	}
 
 	return c, nil
@@ -128,12 +121,7 @@ func (r Repo) FindByName(ctx context.Context, name string) (model.Category, erro
 	dest := []any{&c.ID, &c.Name, &c.Label, &c.Description, &c.SLAHours, &c.DefaultAgencyID, &c.Icon, &c.DeactivatedAt, &c.CreatedAt, &c.UpdatedAt}
 
 	if err := row.Scan(dest...); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return model.Category{}, apierror.ErrCategoryNotFound
-		}
-
-		log.Println(err)
-		return model.Category{}, apierror.ErrInternalError
+		return c, repo.MapError(err)
 	}
 
 	return c, nil
@@ -153,12 +141,7 @@ func (r Repo) FindByLabel(ctx context.Context, label string) (model.Category, er
 	dest := []any{&c.ID, &c.Name, &c.Label, &c.Description, &c.SLAHours, &c.DefaultAgencyID, &c.Icon, &c.DeactivatedAt, &c.CreatedAt, &c.UpdatedAt}
 
 	if err := row.Scan(dest...); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return model.Category{}, apierror.ErrCategoryNotFound
-		}
-
-		log.Println(err)
-		return model.Category{}, apierror.ErrInternalError
+		return c, repo.MapError(err)
 	}
 
 	return c, nil

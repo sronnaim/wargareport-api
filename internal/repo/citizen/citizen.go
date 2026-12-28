@@ -2,11 +2,9 @@ package citizen
 
 import (
 	"context"
-	"errors"
 	"log"
 	"strings"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
@@ -48,10 +46,14 @@ func (r Repo) Create(ctx context.Context, b dto.CreateCitizenBody) error {
 		SELECT account_id
 		FROM new_citizen
 	`
-	tag, err := r.db.Exec(ctx, sql, b.Email, b.Pwd, b.FullName, b.Phone, b.NIK)
+	tag, err := r.db.Exec(ctx, sql, strings.ToLower(b.Email), b.Pwd, b.FullName, b.Phone, b.NIK)
 
-	if err != nil || tag.RowsAffected() == 0 {
-		log.Println(err.Error())
+	if err != nil {
+		return repo.MapError(err)
+	}
+
+	if tag.RowsAffected() == 0 {
+		log.Println("insert into citizens affected no rows")
 		return apierror.ErrInternalError
 	}
 
@@ -73,12 +75,7 @@ func (r Repo) FindByEmail(ctx context.Context, email string) (model.Citizen, err
 	row := r.db.QueryRow(ctx, sql, strings.ToLower(email))
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return c, apierror.ErrCitizenNotFound
-		}
-
-		log.Println(err.Error())
-		return c, apierror.ErrInternalError
+		return c, repo.MapError(err)
 	}
 
 	return c, nil
@@ -99,12 +96,7 @@ func (r Repo) FindByID(ctx context.Context, id string) (model.Citizen, error) {
 	row := r.db.QueryRow(ctx, sql, id)
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return c, apierror.ErrCitizenNotFound
-		}
-
-		log.Println(err.Error())
-		return c, apierror.ErrInternalError
+		return c, repo.MapError(err)
 	}
 
 	return c, nil
@@ -125,12 +117,7 @@ func (r Repo) FindByNIK(ctx context.Context, nik string) (model.Citizen, error) 
 	row := r.db.QueryRow(ctx, sql, nik)
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return c, apierror.ErrCitizenNotFound
-		}
-
-		log.Println(err.Error())
-		return c, apierror.ErrInternalError
+		return c, repo.MapError(err)
 	}
 
 	return c, nil
@@ -151,12 +138,7 @@ func (r Repo) FindByPhone(ctx context.Context, phone string) (model.Citizen, err
 	row := r.db.QueryRow(ctx, sql, phone)
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return c, apierror.ErrCitizenNotFound
-		}
-
-		log.Println(err.Error())
-		return c, apierror.ErrInternalError
+		return c, repo.MapError(err)
 	}
 
 	return c, nil
