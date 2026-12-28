@@ -27,7 +27,7 @@ func NewAuthController(authSrv service.Auth, jwtm jwt.JWTManager) AuthController
 func (ctl AuthController) Login(ctx *gin.Context) {
 	var b dto.LoginBody
 	if err := ctx.ShouldBindBodyWithJSON(&b); err != nil {
-		r.RespondWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
+		r.AbortWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
 		return
 	}
 
@@ -35,11 +35,11 @@ func (ctl AuthController) Login(ctx *gin.Context) {
 
 	if err != nil {
 		if errors.Is(err, apierror.ErrAccNotFound) || errors.Is(err, apierror.ErrInvalidCred) {
-			r.RespondWithError(ctx, http.StatusUnauthorized, err.Error())
+			r.AbortWithError(ctx, http.StatusUnauthorized, err.Error())
 			return
 		}
 
-		r.RespondWithError(ctx, http.StatusInternalServerError, err.Error())
+		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
 		return
 	}
 
@@ -52,7 +52,7 @@ func (ctl AuthController) Logout(ctx *gin.Context) {
 	jwt, exists := ctx.Get("jwt")
 
 	if !exists {
-		r.RespondWithError(ctx, http.StatusUnauthorized, "unauthenticated")
+		r.AbortWithError(ctx, http.StatusUnauthorized, "unauthenticated")
 		return
 	}
 
@@ -60,11 +60,11 @@ func (ctl AuthController) Logout(ctx *gin.Context) {
 
 	if err != nil {
 		if errors.Is(err, apierror.ErrUnauthenticated) {
-			r.RespondWithError(ctx, http.StatusUnauthorized, err.Error())
+			r.AbortWithError(ctx, http.StatusUnauthorized, err.Error())
 			return
 		}
 
-		r.RespondWithError(ctx, http.StatusInternalServerError, err.Error())
+		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
 		return
 	}
 

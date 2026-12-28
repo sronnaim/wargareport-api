@@ -5,18 +5,27 @@ import (
 )
 
 type CreateAgencyBody struct {
-	Name           string  `json:"name" binding:"required"`
-	Jurisdiction   string  `json:"jurisdiction" binding:"required"`
+	Name           string  `json:"name" binding:"required,min=3"`
+	Jurisdiction   string  `json:"jurisdiction" binding:"required,min=10"`
 	Phone          string  `json:"phone" binding:"required,e164"`
 	Email          string  `json:"email" binding:"required,email"`
 	Address        string  `json:"address" binding:"required"`
-	AvgResponseDay float32 `json:"avgResponseDay"`
+	AvgResponseDay float32 `json:"avgResponseDay" binding:"gte=0,lte=7"`
 }
 
 type FindAgenciesQuery struct {
 	Query  string `form:"q"`
 	Limit  uint8  `form:"limit,default=10" binding:"min=1,max=50"`
 	Offset uint   `form:"offset,default=0"`
+}
+
+type UpdateAgencyBody struct {
+	Name           *string  `json:"name" binding:"omitempty,min=3"`
+	Jurisdiction   *string  `json:"jurisdiction" binding:"omitempty,min=10"`
+	Phone          *string  `json:"phone" binding:"omitempty,e164"`
+	Email          *string  `json:"email" binding:"omitempty,email"`
+	Address        *string  `json:"address" binding:"omitempty"`
+	AvgResponseDay *float32 `json:"avgResponseDay" binding:"omitempty,gte=0,lte=7"`
 }
 
 type Agency struct {

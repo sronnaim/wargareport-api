@@ -16,8 +16,8 @@ func RespondWithData(ctx *gin.Context, code int, msg string, data any) {
 	})
 }
 
-func RespondWithError(ctx *gin.Context, code int, msg string) {
-	ctx.JSON(code, Response{
+func AbortWithError(ctx *gin.Context, code int, msg string) {
+	ctx.AbortWithStatusJSON(code, Response{
 		Msg: msg,
 	})
 }

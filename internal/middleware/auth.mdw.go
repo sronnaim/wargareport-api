@@ -18,19 +18,19 @@ func RequireAuth(jwtm jwt.JWTManager, authSrv service.Auth) gin.HandlerFunc {
 		parts := strings.Split(ctx.GetHeader("Authorization"), " ")
 
 		if parts[0] != "Bearer" || len(parts) != 2 {
-			r.RespondWithError(ctx, http.StatusUnauthorized, "unauthenticated")
+			r.AbortWithError(ctx, http.StatusUnauthorized, "unauthenticated")
 			ctx.Abort()
 			return
 		}
 
 		if err := authSrv.Verify(ctx.Request.Context(), parts[1]); err != nil {
 			if errors.Is(err, apierror.ErrUnauthenticated) {
-				r.RespondWithError(ctx, http.StatusUnauthorized, err.Error())
+				r.AbortWithError(ctx, http.StatusUnauthorized, err.Error())
 				ctx.Abort()
 				return
 			}
 
-			r.RespondWithError(ctx, http.StatusInternalServerError, err.Error())
+			r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
 			ctx.Abort()
 			return
 		}
@@ -40,12 +40,12 @@ func RequireAuth(jwtm jwt.JWTManager, authSrv service.Auth) gin.HandlerFunc {
 		if err != nil {
 			if errors.Is(err, apierror.ErrUnauthenticated) {
 				authSrv.Logout(ctx, parts[1])
-				r.RespondWithError(ctx, http.StatusUnauthorized, err.Error())
+				r.AbortWithError(ctx, http.StatusUnauthorized, err.Error())
 				ctx.Abort()
 				return
 			}
 
-			r.RespondWithError(ctx, http.StatusInternalServerError, err.Error())
+			r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
 			ctx.Abort()
 			return
 		}
@@ -61,13 +61,13 @@ func RequireAdmin() gin.HandlerFunc {
 		claims, exists := ctx.Get("claims")
 
 		if !exists {
-			r.RespondWithError(ctx, http.StatusUnauthorized, "unauthorized")
+			r.AbortWithError(ctx, http.StatusUnauthorized, "unauthorized")
 			ctx.Abort()
 			return
 		}
 
 		if claims.(jwt.Claims).Role != string(model.RoleAdmin) {
-			r.RespondWithError(ctx, http.StatusForbidden, "forbidden")
+			r.AbortWithError(ctx, http.StatusForbidden, "forbidden")
 			ctx.Abort()
 			return
 		}

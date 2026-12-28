@@ -18,6 +18,7 @@ type (
 	Agency interface {
 		CreateAgency(ctx context.Context, b dto.CreateAgencyBody) error
 		GetAgencies(ctx context.Context, q dto.FindAgenciesQuery) ([]dto.Agency, error)
+		UpdateAgency(ctx context.Context, id string, ub dto.UpdateAgencyBody) error
 	}
 
 	Citizen interface {

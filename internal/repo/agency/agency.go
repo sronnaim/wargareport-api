@@ -179,3 +179,29 @@ func (r Repo) FindAgencies(ctx context.Context, q dto.FindAgenciesQuery) (agcd [
 
 	return as, nil
 }
+
+func (r Repo) UpdateAgency(ctx context.Context, id string, ub dto.UpdateAgencyBody) error {
+	sql := `
+        UPDATE agencies
+        SET name             = COALESCE($2, name),
+            jurisdiction     = COALESCE($3, jurisdiction),
+            phone            = COALESCE($4, phone),
+            email            = COALESCE($5, email),
+            address          = COALESCE($6, address),
+            avg_response_day = COALESCE($7, avg_response_day),
+            updated_at       = now()
+        WHERE id = $1
+    `
+	args := []any{id, ub.Name, ub.Jurisdiction, ub.Phone, ub.Email, ub.Address, ub.AvgResponseDay}
+	tag, err := r.db.Exec(ctx, sql, args...)
+	if err != nil {
+		log.Println(err)
+		return apierror.ErrInternalError
+	}
+
+	if tag.RowsAffected() == 0 {
+		return apierror.ErrAgencyNotFound
+	}
+
+	return nil
+}

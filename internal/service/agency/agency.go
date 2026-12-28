@@ -74,12 +74,20 @@ func (s Service) GetAgencies(ctx context.Context, q dto.FindAgenciesQuery) ([]dt
 	return agencies, nil
 }
 
+func (s Service) UpdateAgency(ctx context.Context, id string, ub dto.UpdateAgencyBody) error {
+	if err := s.agcRepo.UpdateAgency(ctx, id, ub); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func toAgencyDTO(magc model.Agency) dto.Agency {
 	return dto.Agency{
 		ID:             magc.ID.String(),
 		Name:           magc.Name,
 		Jurisdiction:   magc.Jurisdiction,
-		Phone:          magc.Jurisdiction,
+		Phone:          magc.Phone,
 		Email:          magc.Email,
 		Address:        magc.Address,
 		AvgResponseDay: magc.AvgResponseDay,

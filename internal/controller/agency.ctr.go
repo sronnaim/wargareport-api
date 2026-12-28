@@ -24,17 +24,17 @@ func NewAgencyController(agcSrv service.Agency) AgencyController {
 func (c AgencyController) CreateAgency(ctx *gin.Context) {
 	var b dto.CreateAgencyBody
 	if err := ctx.ShouldBindBodyWithJSON(&b); err != nil {
-		r.RespondWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
+		r.AbortWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
 		return
 	}
 
 	if err := c.agcServ.CreateAgency(ctx.Request.Context(), b); err != nil {
 		if errors.Is(err, apierror.ErrDuplicateEmail) || errors.Is(err, apierror.ErrDuplicateAgencyName) {
-			r.RespondWithError(ctx, http.StatusConflict, err.Error())
+			r.AbortWithError(ctx, http.StatusConflict, err.Error())
 			return
 		}
 
-		r.RespondWithError(ctx, http.StatusInternalServerError, err.Error())
+		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
 		return
 	}
 
@@ -44,7 +44,7 @@ func (c AgencyController) CreateAgency(ctx *gin.Context) {
 func (c AgencyController) GetAgencies(ctx *gin.Context) {
 	var q dto.FindAgenciesQuery
 	if err := ctx.ShouldBindQuery(&q); err != nil {
-		r.RespondWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
+		r.AbortWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
 		ctx.Abort()
 		return
 	}
@@ -52,10 +52,32 @@ func (c AgencyController) GetAgencies(ctx *gin.Context) {
 	agencies, err := c.agcServ.GetAgencies(ctx.Request.Context(), q)
 
 	if err != nil {
-		r.RespondWithError(ctx, http.StatusInternalServerError, err.Error())
+		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
 		ctx.Abort()
 		return
 	}
 
 	r.RespondWithData(ctx, http.StatusOK, "OK", agencies)
+}
+
+func (c AgencyController) UpdateAgency(ctx *gin.Context) {
+	id := ctx.Param("id")
+	var u dto.UpdateAgencyBody
+
+	if err := ctx.ShouldBindBodyWithJSON(&u); err != nil {
+		r.AbortWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
+		return
+	}
+
+	if err := c.agcServ.UpdateAgency(ctx.Copy().Request.Context(), id, u); err != nil {
+		if errors.Is(err, apierror.ErrAgencyNotFound) {
+			r.AbortWithError(ctx, http.StatusNotFound, err.Error())
+			return
+		}
+
+		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	r.RespondWithData(ctx, http.StatusOK, "update success", nil)
 }

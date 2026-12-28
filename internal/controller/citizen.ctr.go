@@ -29,11 +29,11 @@ func (ctl CitizenController) GetCitizenProfile(ctx *gin.Context) {
 
 	if err != nil {
 		if errors.Is(err, apierror.ErrCitizenNotFound) {
-			r.RespondWithError(ctx, http.StatusNotFound, "user does not exist")
+			r.AbortWithError(ctx, http.StatusNotFound, "user does not exist")
 			return
 		}
 
-		r.RespondWithError(ctx, http.StatusInternalServerError, err.Error())
+		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
 		return
 	}
 
@@ -46,7 +46,7 @@ func (ctl CitizenController) RegisterCitizen(a2id *a2id.HashConfig) gin.HandlerF
 		err := ctx.ShouldBindBodyWithJSON(&c)
 
 		if err != nil {
-			r.RespondWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
+			r.AbortWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
 			return
 		}
 
@@ -54,11 +54,11 @@ func (ctl CitizenController) RegisterCitizen(a2id *a2id.HashConfig) gin.HandlerF
 
 		if err != nil {
 			if errors.Is(err, apierror.ErrDuplicateEmail) || errors.Is(err, apierror.ErrDuplicatePhone) || errors.Is(err, apierror.ErrDuplicateNIK) {
-				r.RespondWithError(ctx, http.StatusConflict, err.Error())
+				r.AbortWithError(ctx, http.StatusConflict, err.Error())
 				return
 			}
 
-			r.RespondWithError(ctx, http.StatusInternalServerError, err.Error())
+			r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
 			return
 		}
 
