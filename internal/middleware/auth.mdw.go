@@ -51,7 +51,7 @@ func RequireAuth(jwtm jwt.JWTManager, authSrv service.Auth) gin.HandlerFunc {
 	}
 }
 
-func RequireAdmin() gin.HandlerFunc {
+func RequireRole(role model.AccRole) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		claims, exists := ctx.Get("claims")
 
@@ -60,7 +60,7 @@ func RequireAdmin() gin.HandlerFunc {
 			return
 		}
 
-		if claims.(jwt.Claims).Role != string(model.RoleAdmin) {
+		if claims.(jwt.Claims).Role != string(role) {
 			r.AbortWithError(ctx, http.StatusForbidden, "forbidden")
 			return
 		}

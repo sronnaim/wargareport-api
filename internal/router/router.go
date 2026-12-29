@@ -5,6 +5,7 @@ import (
 	"github.com/sronnaim/wargareport-api/internal/config"
 	"github.com/sronnaim/wargareport-api/internal/controller"
 	"github.com/sronnaim/wargareport-api/internal/middleware"
+	"github.com/sronnaim/wargareport-api/internal/model"
 	"github.com/sronnaim/wargareport-api/internal/service"
 	"github.com/sronnaim/wargareport-api/pkg/a2id"
 	"github.com/sronnaim/wargareport-api/pkg/jwt"
@@ -15,10 +16,10 @@ func initAgencyRouter(r *gin.RouterGroup, agcSrv service.Agency, authSrv service
 	g := r.Group("/agencies")
 
 	g.GET("/", agcCtl.GetAgencies)
-	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), agcCtl.CreateAgency)
+	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), agcCtl.CreateAgency)
 
 	g.GET("/:id", agcCtl.GetAgency)
-	g.PATCH("/:id", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), agcCtl.UpdateAgency)
+	g.PATCH("/:id", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), agcCtl.UpdateAgency)
 }
 
 func initAuthRouter(r *gin.RouterGroup, authSrv service.Auth, jwtm jwt.JWTManager, a2id *a2id.HashConfig) {
@@ -34,9 +35,10 @@ func initAuthRouter(r *gin.RouterGroup, authSrv service.Auth, jwtm jwt.JWTManage
 func initCitizenRouter(r *gin.RouterGroup, ctzSrv service.Citizen, authSrv service.Auth, jwtm jwt.JWTManager) {
 	ctzCtl := controller.NewCitizenController(ctzSrv)
 
-	g := r.Group("/me")
+	g := r.Group("/me", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleCitizen))
 
-	g.GET("/", middleware.RequireAuth(jwtm, authSrv), ctzCtl.GetCitizenProfile)
+	g.GET("/", ctzCtl.GetCitizenProfile)
+	g.PATCH("/", ctzCtl.UpdateCitizenProfile)
 }
 
 func initCategoryRouter(r *gin.RouterGroup, catSrv service.Category, authSrv service.Auth, jwtm jwt.JWTManager) {
@@ -45,10 +47,10 @@ func initCategoryRouter(r *gin.RouterGroup, catSrv service.Category, authSrv ser
 	g := r.Group("/categories")
 
 	g.GET("/", catCtl.GetCategories)
-	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), catCtl.AddCategory)
+	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), catCtl.AddCategory)
 
 	g.GET("/:id", catCtl.GetCategory)
-	g.PATCH("/:id", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), catCtl.UpdateCategory)
+	g.PATCH("/:id", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), catCtl.UpdateCategory)
 }
 
 func initOfficerRouter(r *gin.RouterGroup, ofcSrv service.Officer, authSrv service.Auth, jwtm jwt.JWTManager, a2id *a2id.HashConfig) {
@@ -56,7 +58,7 @@ func initOfficerRouter(r *gin.RouterGroup, ofcSrv service.Officer, authSrv servi
 
 	g := r.Group("/officers")
 
-	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), ofcCtl.RegisterOfficer(a2id))
+	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), ofcCtl.RegisterOfficer(a2id))
 }
 
 func RegisterMainRouter(httpServer *gin.Engine, authSrv service.Auth, agcSrv service.Agency, ctzSrv service.Citizen, catSrv service.Category, ofcSrv service.Officer, cfg *config.Config, jwtm jwt.JWTManager) {

@@ -32,6 +32,7 @@ type (
 
 	Citizen interface {
 		GetProfile(ctx context.Context, id string) (dto.Citizen, error)
+		UpdateProfile(ctx context.Context, id string, ub dto.UpdateCitizenBody) (dto.Citizen, error)
 	}
 
 	Officer interface {

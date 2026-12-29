@@ -2,7 +2,9 @@ package citizen
 
 import (
 	"context"
+	"errors"
 
+	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
 	"github.com/sronnaim/wargareport-api/internal/repo"
@@ -27,6 +29,20 @@ func (s Service) GetProfile(ctx context.Context, id string) (dto.Citizen, error)
 	}
 
 	return toCitizenDTO(c), nil
+}
+
+func (s Service) UpdateProfile(ctx context.Context, id string, ub dto.UpdateCitizenBody) (dto.Citizen, error) {
+	mc, err := s.ctzRepo.UpdateProfile(ctx, id, ub)
+
+	if err != nil {
+		if errors.Is(err, apierror.ErrResourceNotFound) {
+			return dto.Citizen{}, apierror.ErrCitizenNotFound
+		}
+
+		return dto.Citizen{}, err
+	}
+
+	return toCitizenDTO(mc), nil
 }
 
 func toCitizenDTO(mc model.Citizen) dto.Citizen {
