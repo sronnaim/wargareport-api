@@ -9,6 +9,7 @@ type Officer struct {
 	Account
 	FullName      string     `db:"full_name"`
 	Level         string     `db:"level"`
+	Phone         string     `db:"phone"`
 	BadgeID       string     `db:"badge_id"`
 	AgencyID      uuid.UUID  `db:"agency_id"`
 	DeactivatedAt *time.Time `db:"deactivated_at"`

@@ -16,14 +16,16 @@ import (
 type Service struct {
 	ssnRepo repo.Session
 	accRepo repo.Account
+	ctzRepo repo.Citizen
 	cfgHash *a2id.HashConfig
 }
 
-func NewService(ssnRepo repo.Session, accRepo repo.Account, cfgHash *a2id.HashConfig) service.Auth {
+func NewService(ssnRepo repo.Session, accRepo repo.Account, ctzRepo repo.Citizen, cfgHash *a2id.HashConfig) service.Auth {
 	return Service{
 		ssnRepo: ssnRepo,
 		accRepo: accRepo,
 		cfgHash: cfgHash,
+		ctzRepo: ctzRepo,
 	}
 }
 
@@ -84,6 +86,15 @@ func (s Service) Verify(ctx context.Context, jwt string) error {
 			return apierror.ErrUnauthenticated
 		}
 
+		return err
+	}
+
+	return nil
+}
+
+func (s Service) RegisterCitizen(ctx context.Context, a2id *a2id.HashConfig, b dto.CreateCitizenBody) error {
+	b.Pwd = a2id.GenHash(b.Pwd)
+	if err := s.ctzRepo.Create(ctx, b); err != nil {
 		return err
 	}
 

@@ -68,3 +68,21 @@ func RequireAdmin() gin.HandlerFunc {
 		ctx.Next()
 	}
 }
+
+func RequireOfficer() gin.HandlerFunc {
+	return func(ctx *gin.Context) {
+		claims, exists := ctx.Get("claims")
+
+		if !exists {
+			r.AbortWithError(ctx, http.StatusUnauthorized, "unauthorized")
+			return
+		}
+
+		if claims.(jwt.Claims).Role != string(model.RoleOfficer) {
+			r.AbortWithError(ctx, http.StatusForbidden, "forbidden")
+			return
+		}
+
+		ctx.Next()
+	}
+}

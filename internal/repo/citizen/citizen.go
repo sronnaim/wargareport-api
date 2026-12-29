@@ -143,3 +143,45 @@ func (r Repo) FindByPhone(ctx context.Context, phone string) (model.Citizen, err
 
 	return c, nil
 }
+
+func (r Repo) UpdateProfile(ctx context.Context, id string, ub dto.UpdateCitizenBody) (c model.Citizen, err error) {
+	sql := `
+		WITH updated_pref AS
+			(UPDATE notif_preferences
+			SET status_updates = COALESCE($5, status_updates),
+					urgent_alerts = COALESCE($6, urgent_alerts),
+					weekly_digest = COALESCE($7, weekly_digest)
+			WHERE citizen_id = $1 RETURNING citizen_id,
+																			status_updates,
+																			urgent_alerts,
+																			weekly_digest)
+		UPDATE citizens c
+		SET full_name = COALESCE($2, c.full_name),
+				phone = COALESCE($3, c.phone),
+				nik = COALESCE($4, c.nik),
+				updated_at = NOW()
+		FROM updated_pref up
+		JOIN accounts a ON a.id = up.citizen_id
+		WHERE up.citizen_id = c.account_id RETURNING a.id,
+																								a.email,
+																								a.role,
+																								c.full_name,
+																								c.phone,
+																								c.avatar,
+																								c.nik,
+																								up.status_updates,
+																								up.urgent_alerts,
+																								up.weekly_digest,
+																								a.created_at,
+																								c.updated_at
+	`
+	args := []any{id, ub.FullName, ub.Phone, ub.NIK, ub.Status, ub.Urgent, ub.Weekly}
+	row := r.db.QueryRow(ctx, sql, args...)
+
+	dest := []any{&c.ID, &c.Email, &c.Role, &c.FullName, &c.Phone, &c.Avatar, &c.NIK, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly, &c.CreatedAt, &c.UpdatedAt}
+	if err := row.Scan(dest...); err != nil {
+		return c, repo.MapError(err)
+	}
+
+	return c, nil
+}

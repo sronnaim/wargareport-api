@@ -126,6 +126,7 @@ CREATE TABLE officers
 		(account_id uuid PRIMARY KEY REFERENCES accounts (id) ON DELETE CASCADE,
 				full_name varchar(200) NOT NULL,
 				agency_id uuid NOT NULL REFERENCES agencies (id),
+				phone varchar(16) NOT NULL,
 				level officer_levels DEFAULT 'officer',
 				badge_id varchar(15) NOT NULL UNIQUE,
 				deactivated_at timestamptz);

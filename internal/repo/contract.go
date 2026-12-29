@@ -38,11 +38,17 @@ type (
 		FindByID(ctx context.Context, id string) (model.Citizen, error)
 		FindByNIK(ctx context.Context, nik string) (model.Citizen, error)
 		FindByPhone(ctx context.Context, phone string) (model.Citizen, error)
+		UpdateProfile(ctx context.Context, id string, ub dto.UpdateCitizenBody) (model.Citizen, error)
 	}
 
 	Session interface {
 		Create(ctx context.Context, token string, accountID uuid.UUID) error
 		Verify(ctx context.Context, token string) error
 		Revoke(ctx context.Context, t string) error
+	}
+
+	Officer interface {
+		Create(ctx context.Context, ob dto.CreateOfficerBody, pwdHash string) (string, error)
+		FindByBadgeID(ctx context.Context, bid string) (model.Officer, error)
 	}
 )

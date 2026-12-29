@@ -13,6 +13,7 @@ type (
 		Login(ctx context.Context, jwtm jwt.JWTManager, b dto.LoginBody) (string, error)
 		Logout(ctx context.Context, jwt string) error
 		Verify(ctx context.Context, jwt string) error
+		RegisterCitizen(ctx context.Context, a2id *a2id.HashConfig, b dto.CreateCitizenBody) error
 	}
 
 	Agency interface {
@@ -30,7 +31,10 @@ type (
 	}
 
 	Citizen interface {
-		RegisterCitizen(ctx context.Context, a2id *a2id.HashConfig, b dto.CreateCitizenBody) error
 		GetProfile(ctx context.Context, id string) (dto.Citizen, error)
+	}
+
+	Officer interface {
+		Register(ctx context.Context, ob dto.CreateOfficerBody, a2id *a2id.HashConfig) (dto.CreateOfficerRes, error)
 	}
 )

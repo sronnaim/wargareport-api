@@ -21,22 +21,22 @@ func initAgencyRouter(r *gin.RouterGroup, agcSrv service.Agency, authSrv service
 	g.PATCH("/:id", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), agcCtl.UpdateAgency)
 }
 
-func initAuthRouter(r *gin.RouterGroup, authSrv service.Auth, jwtm jwt.JWTManager) {
+func initAuthRouter(r *gin.RouterGroup, authSrv service.Auth, jwtm jwt.JWTManager, a2id *a2id.HashConfig) {
 	authCtl := controller.NewAuthController(authSrv, jwtm)
 
 	g := r.Group("/auth")
 
+	g.POST("/register", authCtl.RegisterCitizen(a2id))
 	g.POST("/login", authCtl.Login)
 	g.DELETE("/logout", middleware.RequireAuth(jwtm, authSrv), authCtl.Logout)
 }
 
-func initCitizenRouter(r *gin.RouterGroup, ctzSrv service.Citizen, a2id *a2id.HashConfig) {
+func initCitizenRouter(r *gin.RouterGroup, ctzSrv service.Citizen, authSrv service.Auth, jwtm jwt.JWTManager) {
 	ctzCtl := controller.NewCitizenController(ctzSrv)
 
-	g := r.Group("/citizens")
+	g := r.Group("/me")
 
-	g.POST("/", ctzCtl.RegisterCitizen(a2id))
-	g.GET("/:id", ctzCtl.GetCitizenProfile)
+	g.GET("/", middleware.RequireAuth(jwtm, authSrv), ctzCtl.GetCitizenProfile)
 }
 
 func initCategoryRouter(r *gin.RouterGroup, catSrv service.Category, authSrv service.Auth, jwtm jwt.JWTManager) {
@@ -51,7 +51,15 @@ func initCategoryRouter(r *gin.RouterGroup, catSrv service.Category, authSrv ser
 	g.PATCH("/:id", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), catCtl.UpdateCategory)
 }
 
-func RegisterMainRouter(httpServer *gin.Engine, authSrv service.Auth, agcSrv service.Agency, ctzSrv service.Citizen, catSrv service.Category, cfg *config.Config, jwtm jwt.JWTManager) {
+func initOfficerRouter(r *gin.RouterGroup, ofcSrv service.Officer, authSrv service.Auth, jwtm jwt.JWTManager, a2id *a2id.HashConfig) {
+	ofcCtl := controller.NewOfficerController(ofcSrv)
+
+	g := r.Group("/officers")
+
+	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireAdmin(), ofcCtl.RegisterOfficer(a2id))
+}
+
+func RegisterMainRouter(httpServer *gin.Engine, authSrv service.Auth, agcSrv service.Agency, ctzSrv service.Citizen, catSrv service.Category, ofcSrv service.Officer, cfg *config.Config, jwtm jwt.JWTManager) {
 	a2id := a2id.NewHashConfig(cfg.A2ID.Threads, cfg.A2ID.Iter, cfg.A2ID.Memory, cfg.A2ID.KeyLen, cfg.A2ID.SaltLen)
 
 	root := httpServer.Group("/", middleware.Cors(middleware.CorsConfig{
@@ -60,8 +68,9 @@ func RegisterMainRouter(httpServer *gin.Engine, authSrv service.Auth, agcSrv ser
 		AllowedHeaders: cfg.Cors.AllowedHeaders,
 	}))
 
-	initAuthRouter(root, authSrv, jwtm)
+	initAuthRouter(root, authSrv, jwtm, a2id)
 	initAgencyRouter(root, agcSrv, authSrv, jwtm)
-	initCitizenRouter(root, ctzSrv, a2id)
+	initCitizenRouter(root, ctzSrv, authSrv, jwtm)
 	initCategoryRouter(root, catSrv, authSrv, jwtm)
+	initOfficerRouter(root, ofcSrv, authSrv, jwtm, a2id)
 }

@@ -7,7 +7,6 @@ import (
 	"github.com/sronnaim/wargareport-api/internal/model"
 	"github.com/sronnaim/wargareport-api/internal/repo"
 	"github.com/sronnaim/wargareport-api/internal/service"
-	"github.com/sronnaim/wargareport-api/pkg/a2id"
 )
 
 type Service struct {
@@ -18,15 +17,6 @@ func NewService(ctzRepo repo.Citizen) service.Citizen {
 	return Service{
 		ctzRepo: ctzRepo,
 	}
-}
-
-func (s Service) RegisterCitizen(ctx context.Context, a2id *a2id.HashConfig, b dto.CreateCitizenBody) error {
-	b.Pwd = a2id.GenHash(b.Pwd)
-	if err := s.ctzRepo.Create(ctx, b); err != nil {
-		return err
-	}
-
-	return nil
 }
 
 func (s Service) GetProfile(ctx context.Context, id string) (dto.Citizen, error) {

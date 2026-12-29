@@ -12,9 +12,10 @@ import (
 var constraints = map[string]error{
 	"accounts_email_key": apierror.ErrDuplicateEmail,
 
-	"citizens_nik_key":         apierror.ErrDuplicateCitizenNIK,
-	"citizens_phone_key":       apierror.ErrDuplicatePhone,
-	"citizens_account_id_fkey": apierror.ErrAccNotFound,
+	"citizens_nik_key":                  apierror.ErrDuplicateCitizenNIK,
+	"citizens_phone_key":                apierror.ErrDuplicatePhone,
+	"citizens_account_id_fkey":          apierror.ErrAccNotFound,
+	"notif_preferences_citizen_id_fkey": apierror.ErrCitizenNotFound,
 
 	"agencies_name_lower_key": apierror.ErrDuplicateAgencyName,
 	"agencies_email_key":      apierror.ErrDuplicateEmail,
@@ -22,6 +23,9 @@ var constraints = map[string]error{
 	"categories_default_agency_id_fkey": apierror.ErrAgencyNotFound,
 	"categories_name_lower_key":         apierror.ErrDuplicateAgencyName,
 	"categories_label_lower_key":        apierror.ErrDuplicateCategoryLabel,
+
+	"officers_badge_id_key":   apierror.ErrDuplicateOfficerBadge,
+	"officers_agency_id_fkey": apierror.ErrAgencyNotFound,
 
 	"sessions_account_id_fkey": apierror.ErrAccNotFound,
 }

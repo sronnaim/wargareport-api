@@ -6,7 +6,7 @@ import (
 
 type CreateAccBody struct {
 	Email string `json:"email" binding:"required,email"`
-	Pwd   string `json:"password" binding:"required"`
+	Pwd   string `json:"password" binding:"required,min=6"`
 }
 
 type Account struct {
