@@ -2,9 +2,10 @@ package account
 
 import (
 	"context"
-	"uuid"
+	"log"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/model"
 	"github.com/sronnaim/wargareport-api/internal/repo"
 )
@@ -34,9 +35,9 @@ func (r Repo) FindByEmail(ctx context.Context, email string) (model.Account, err
 	return a, nil
 }
 
-func (r Repo) FindByID(ctx context.Context, id uuid.UUID) (model.Account, error) {
+func (r Repo) FindByID(ctx context.Context, id string) (model.Account, error) {
 	sql := `
-		SELECT id, email, password_hash, role, created_at FROM accounts WHERE email = $1
+		SELECT id, email, password_hash, role, created_at FROM accounts WHERE id = $1
 	`
 
 	row := r.db.QueryRow(ctx, sql, id)
@@ -47,4 +48,24 @@ func (r Repo) FindByID(ctx context.Context, id uuid.UUID) (model.Account, error)
 	}
 
 	return a, nil
+}
+
+func (r Repo) UpdatePassword(ctx context.Context, id string, newPwdHash string) error {
+	sql := `
+		UPDATE accounts
+		SET password_hash = $2
+		WHERE id = $1
+	`
+	tag, err := r.db.Exec(ctx, sql, id, newPwdHash)
+
+	if err != nil {
+		return repo.MapError(err)
+	}
+
+	if tag.RowsAffected() == 0 {
+		log.Println("update into account password_hash affected no rows")
+		return apierror.ErrInternalError
+	}
+
+	return nil
 }

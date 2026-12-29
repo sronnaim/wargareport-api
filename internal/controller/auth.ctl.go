@@ -100,3 +100,32 @@ func (ctl AuthController) RegisterCitizen(a2id *a2id.HashConfig) gin.HandlerFunc
 		r.RespondWithData(ctx, http.StatusCreated, "register success", nil)
 	}
 }
+
+func (ctl AuthController) UpdatePassword(ctx *gin.Context) {
+	claims, ok := ctx.Get("claims")
+	if !ok {
+		r.AbortWithError(ctx, http.StatusUnauthorized, "unauthenticated")
+		return
+	}
+
+	var b dto.UpdatePasswordBody
+	if err := ctx.ShouldBindBodyWithJSON(&b); err != nil {
+		r.AbortWithError(ctx, http.StatusBadRequest, apierror.GetFirstValidationErrorMsg(err))
+		return
+	}
+
+	if err := ctl.authSrv.UpdatePassword(ctx, claims.(jwt.Claims).Subject, b); err != nil {
+		if errors.Is(err, apierror.ErrAccNotFound) {
+			r.AbortWithError(ctx, http.StatusNotFound, err.Error())
+			return
+		}
+
+		if errors.Is(err, apierror.ErrInvalidCred) {
+			r.AbortWithError(ctx, http.StatusBadRequest, err.Error())
+			return
+		}
+
+		r.AbortWithError(ctx, http.StatusInternalServerError, err.Error())
+		return
+	}
+}

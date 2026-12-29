@@ -38,8 +38,3 @@ type UpdateCitizenBody struct {
 	Urgent   *bool   `json:"urgent" binding:"omitempty"`
 	Weekly   *bool   `json:"weekly" binding:"omitempty"`
 }
-
-type UpdatePasswordBody struct {
-	PwdOld string `json:"oldPassword" binding:"required"`
-	PwdNew string `json:"newPassword" binding:"required,min=8"`
-}

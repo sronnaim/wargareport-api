@@ -14,6 +14,7 @@ type (
 		Logout(ctx context.Context, jwt string) error
 		Verify(ctx context.Context, jwt string) error
 		RegisterCitizen(ctx context.Context, a2id *a2id.HashConfig, b dto.CreateCitizenBody) error
+		UpdatePassword(ctx context.Context, id string, b dto.UpdatePasswordBody) error
 	}
 
 	Agency interface {

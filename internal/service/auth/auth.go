@@ -100,3 +100,34 @@ func (s Service) RegisterCitizen(ctx context.Context, a2id *a2id.HashConfig, b d
 
 	return nil
 }
+
+func (s Service) UpdatePassword(ctx context.Context, id string, b dto.UpdatePasswordBody) error {
+	acc, err := s.accRepo.FindByID(ctx, id)
+
+	if err != nil {
+		if errors.Is(err, apierror.ErrResourceNotFound) {
+			return apierror.ErrAccNotFound
+		}
+
+		return err
+	}
+	if err := s.cfgHash.ComparePwd(acc.PwdHash, b.PwdOld); err != nil {
+		if errors.Is(err, a2id.ErrMismatchedHash) {
+			return apierror.ErrInvalidCred
+		}
+
+		log.Println(err)
+		return apierror.ErrInternalError
+	}
+
+	newHash := s.cfgHash.GenHash(b.PwdNew)
+	if err := s.accRepo.UpdatePassword(ctx, id, newHash); err != nil {
+		if errors.Is(err, apierror.ErrResourceNotFound) {
+			return apierror.ErrAccNotFound
+		}
+
+		return err
+	}
+
+	return nil
+}

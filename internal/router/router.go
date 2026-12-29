@@ -30,6 +30,7 @@ func initAuthRouter(r *gin.RouterGroup, authSrv service.Auth, jwtm jwt.JWTManage
 	g.POST("/register", authCtl.RegisterCitizen(a2id))
 	g.POST("/login", authCtl.Login)
 	g.DELETE("/logout", middleware.RequireAuth(jwtm, authSrv), authCtl.Logout)
+	g.PUT("/password", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleCitizen), authCtl.UpdatePassword)
 }
 
 func initCitizenRouter(r *gin.RouterGroup, ctzSrv service.Citizen, authSrv service.Auth, jwtm jwt.JWTManager) {

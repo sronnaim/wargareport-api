@@ -67,6 +67,8 @@ func getErrorMessage(e validator.FieldError) string {
 		return "invalid phone number format"
 	case "slug":
 		return "must be a valid URL slug"
+	case "lowercase":
+		return "characters must be in lowercase"
 	default:
 		return fmt.Sprintf("failed validation: %s", e.Tag())
 	}

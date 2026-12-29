@@ -5,7 +5,7 @@ import (
 )
 
 type CreateAccBody struct {
-	Email string `json:"email" binding:"required,email"`
+	Email string `json:"email" binding:"required,email,lowercase"`
 	Pwd   string `json:"password" binding:"required,min=6"`
 }
 

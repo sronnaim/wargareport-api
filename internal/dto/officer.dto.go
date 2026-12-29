@@ -3,7 +3,7 @@ package dto
 import "time"
 
 type CreateOfficerBody struct {
-	Email    string  `json:"email" binding:"required,email"`
+	Email    string  `json:"email" binding:"required,email,lowercase"`
 	FullName string  `json:"fullName" binding:"required,min=3"`
 	Phone    string  `json:"phone" binding:"required,e164"`
 	AgencyID string  `json:"agencyId" binding:"required,uuid"`

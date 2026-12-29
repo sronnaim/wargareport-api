@@ -11,7 +11,8 @@ import (
 type (
 	Account interface {
 		FindByEmail(ctx context.Context, email string) (model.Account, error)
-		FindByID(ctx context.Context, id uuid.UUID) (model.Account, error)
+		FindByID(ctx context.Context, id string) (model.Account, error)
+		UpdatePassword(ctx context.Context, id string, newPwdHash string) error
 	}
 
 	Agency interface {
