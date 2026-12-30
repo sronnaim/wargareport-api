@@ -5,7 +5,6 @@ import (
 	"log"
 	"strings"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
@@ -13,10 +12,10 @@ import (
 )
 
 type Repo struct {
-	db *pgxpool.Pool
+	db repo.DBTX
 }
 
-func NewRepo(db *pgxpool.Pool) repo.Agency {
+func NewRepo(db repo.DBTX) repo.Agency {
 	return Repo{
 		db: db,
 	}
@@ -38,7 +37,7 @@ func (r Repo) Create(ctx context.Context, b dto.CreateAgencyBody) error {
 	tag, err := r.db.Exec(ctx, sql, b.Name, b.Jurisdiction, b.Phone, strings.ToLower(b.Email), b.Address, b.AvgResponseDay)
 
 	if err != nil {
-		return repo.MapError(err)
+		return repo.MapError(err, "repo/agency.Create")
 	}
 
 	if tag.RowsAffected() == 0 {
@@ -69,7 +68,7 @@ func (r Repo) FindByID(ctx context.Context, id string) (model.Agency, error) {
 	row := r.db.QueryRow(ctx, sql, id)
 
 	if err := row.Scan(&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt); err != nil {
-		return a, repo.MapError(err)
+		return a, repo.MapError(err, "repo/agency.FindByID")
 	}
 
 	return a, nil
@@ -95,7 +94,7 @@ func (r Repo) FindByName(ctx context.Context, name string) (model.Agency, error)
 	row := r.db.QueryRow(ctx, sql, strings.ToLower(name))
 
 	if err := row.Scan(&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt); err != nil {
-		return a, repo.MapError(err)
+		return a, repo.MapError(err, "repo/agency.FindByName")
 	}
 
 	return a, nil
@@ -121,7 +120,7 @@ func (r Repo) FindByEmail(ctx context.Context, email string) (model.Agency, erro
 	row := r.db.QueryRow(ctx, sql, strings.ToLower(email))
 
 	if err := row.Scan(&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt); err != nil {
-		return a, repo.MapError(err)
+		return a, repo.MapError(err, "repo/agency.FindByEmail")
 	}
 
 	return a, nil
@@ -184,7 +183,7 @@ func (r Repo) Update(ctx context.Context, id string, ub dto.UpdateAgencyBody) er
 	tag, err := r.db.Exec(ctx, sql, args...)
 
 	if err != nil {
-		return repo.MapError(err)
+		return repo.MapError(err, "repo/agency.Update")
 	}
 
 	if tag.RowsAffected() == 0 {

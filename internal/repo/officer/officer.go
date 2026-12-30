@@ -4,17 +4,16 @@ import (
 	"context"
 	"strings"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
 	"github.com/sronnaim/wargareport-api/internal/repo"
 )
 
 type Repo struct {
-	db *pgxpool.Pool
+	db repo.DBTX
 }
 
-func NewRepo(db *pgxpool.Pool) repo.Officer {
+func NewRepo(db repo.DBTX) repo.Officer {
 	return Repo{
 		db: db,
 	}
@@ -42,7 +41,7 @@ func (r Repo) Create(ctx context.Context, ob dto.CreateOfficerBody, pwdHash stri
 	row := r.db.QueryRow(ctx, sql, args...)
 
 	if err := row.Scan(&id); err != nil {
-		return id, repo.MapError(err)
+		return id, repo.MapError(err, "repo/officer.Create")
 	}
 
 	return
@@ -71,7 +70,7 @@ func (r Repo) FindByBadgeID(ctx context.Context, bid string) (model.Officer, err
 	var o model.Officer
 	dest := []any{&o.ID, &o.Email, &o.PwdHash, &o.Role, &o.FullName, &o.Phone, &o.AgencyID, &o.Level, &o.BadgeID, &o.DeactivatedAt, &o.CreatedAt}
 	if err := row.Scan(dest...); err != nil {
-		return o, repo.MapError(err)
+		return o, repo.MapError(err, "repo/officer.FindByBadgeID")
 	}
 
 	return o, nil

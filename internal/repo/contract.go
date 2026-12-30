@@ -40,6 +40,7 @@ type (
 		FindByNIK(ctx context.Context, nik string) (model.Citizen, error)
 		FindByPhone(ctx context.Context, phone string) (model.Citizen, error)
 		UpdateProfile(ctx context.Context, id string, ub dto.UpdateCitizenBody) (model.Citizen, error)
+		UpdateAvatar(ctx context.Context, id, filename string) (prevAva string, err error)
 	}
 
 	Session interface {

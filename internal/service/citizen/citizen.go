@@ -45,6 +45,20 @@ func (s Service) UpdateProfile(ctx context.Context, id string, ub dto.UpdateCiti
 	return toCitizenDTO(mc), nil
 }
 
+func (s Service) UpdateAvatar(ctx context.Context, id, filename string) (prevAva string, err error) {
+	prevAva, err = s.ctzRepo.UpdateAvatar(ctx, id, filename)
+
+	if err != nil {
+		if errors.Is(err, apierror.ErrResourceNotFound) {
+			err = apierror.ErrCitizenNotFound
+			return
+		}
+		return
+	}
+
+	return
+}
+
 func toCitizenDTO(mc model.Citizen) dto.Citizen {
 	return dto.Citizen{
 		ID:       mc.ID.String(),

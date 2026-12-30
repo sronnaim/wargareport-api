@@ -5,7 +5,6 @@ import (
 	"log"
 	"strings"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
@@ -13,10 +12,10 @@ import (
 )
 
 type Repo struct {
-	db *pgxpool.Pool
+	db repo.DBTX
 }
 
-func NewRepo(db *pgxpool.Pool) repo.Category {
+func NewRepo(db repo.DBTX) repo.Category {
 	return Repo{
 		db: db,
 	}
@@ -32,7 +31,7 @@ func (r Repo) Create(ctx context.Context, cb dto.CreateCategoryBody) error {
 	tag, err := r.db.Exec(ctx, sql, args...)
 
 	if err != nil {
-		return repo.MapError(err)
+		return repo.MapError(err, "repo/category.Create")
 	}
 
 	if tag.RowsAffected() == 0 {
@@ -101,7 +100,7 @@ func (r Repo) FindByID(ctx context.Context, id uint8) (model.Category, error) {
 	dest := []any{&c.ID, &c.Name, &c.Label, &c.Description, &c.SLAHours, &c.DefaultAgencyID, &c.Icon, &c.DeactivatedAt, &c.CreatedAt, &c.UpdatedAt}
 
 	if err := row.Scan(dest...); err != nil {
-		repo.MapError(err)
+		repo.MapError(err, "repo/category.FindByID")
 	}
 
 	return c, nil
@@ -121,7 +120,7 @@ func (r Repo) FindByName(ctx context.Context, name string) (model.Category, erro
 	dest := []any{&c.ID, &c.Name, &c.Label, &c.Description, &c.SLAHours, &c.DefaultAgencyID, &c.Icon, &c.DeactivatedAt, &c.CreatedAt, &c.UpdatedAt}
 
 	if err := row.Scan(dest...); err != nil {
-		return c, repo.MapError(err)
+		return c, repo.MapError(err, "repo/category.FindByName")
 	}
 
 	return c, nil
@@ -141,7 +140,7 @@ func (r Repo) FindByLabel(ctx context.Context, label string) (model.Category, er
 	dest := []any{&c.ID, &c.Name, &c.Label, &c.Description, &c.SLAHours, &c.DefaultAgencyID, &c.Icon, &c.DeactivatedAt, &c.CreatedAt, &c.UpdatedAt}
 
 	if err := row.Scan(dest...); err != nil {
-		return c, repo.MapError(err)
+		return c, repo.MapError(err, "repo/category.FindByLabel")
 	}
 
 	return c, nil
@@ -164,7 +163,7 @@ func (r Repo) Update(ctx context.Context, id uint8, ub dto.UpdateCategoryBody) e
 	tag, err := r.db.Exec(ctx, sql, args...)
 
 	if err != nil {
-		repo.MapError(err)
+		repo.MapError(err, "repo/category.Update")
 	}
 
 	if tag.RowsAffected() == 0 {

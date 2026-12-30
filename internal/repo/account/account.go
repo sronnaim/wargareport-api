@@ -4,17 +4,16 @@ import (
 	"context"
 	"log"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/model"
 	"github.com/sronnaim/wargareport-api/internal/repo"
 )
 
 type Repo struct {
-	db *pgxpool.Pool
+	db repo.DBTX
 }
 
-func NewRepo(db *pgxpool.Pool) repo.Account {
+func NewRepo(db repo.DBTX) repo.Account {
 	return Repo{
 		db: db,
 	}
@@ -29,7 +28,7 @@ func (r Repo) FindByEmail(ctx context.Context, email string) (model.Account, err
 
 	var a model.Account
 	if err := row.Scan(&a.ID, &a.Email, &a.PwdHash, &a.Role, &a.CreatedAt); err != nil {
-		return a, repo.MapError(err)
+		return a, repo.MapError(err, "repo/account.FindByEmail")
 	}
 
 	return a, nil
@@ -44,7 +43,7 @@ func (r Repo) FindByID(ctx context.Context, id string) (model.Account, error) {
 
 	var a model.Account
 	if err := row.Scan(&a.ID, &a.Email, &a.PwdHash, &a.Role, &a.CreatedAt); err != nil {
-		return a, repo.MapError(err)
+		return a, repo.MapError(err, "repo/account.FindByID")
 	}
 
 	return a, nil
@@ -59,7 +58,7 @@ func (r Repo) UpdatePassword(ctx context.Context, id string, newPwdHash string) 
 	tag, err := r.db.Exec(ctx, sql, id, newPwdHash)
 
 	if err != nil {
-		return repo.MapError(err)
+		return repo.MapError(err, "repo/account.UpdatePassword")
 	}
 
 	if tag.RowsAffected() == 0 {

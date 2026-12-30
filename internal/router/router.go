@@ -40,6 +40,7 @@ func initCitizenRouter(r *gin.RouterGroup, ctzSrv service.Citizen, authSrv servi
 
 	g.GET("/", ctzCtl.GetCitizenProfile)
 	g.PATCH("/", ctzCtl.UpdateCitizenProfile)
+	g.PUT("/avatar", ctzCtl.UpdateAvatar)
 }
 
 func initCategoryRouter(r *gin.RouterGroup, catSrv service.Category, authSrv service.Auth, jwtm jwt.JWTManager) {

@@ -5,16 +5,15 @@ import (
 	"log"
 	"uuid"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/repo"
 )
 
 type Repo struct {
-	db *pgxpool.Pool
+	db repo.DBTX
 }
 
-func NewRepo(dbconn *pgxpool.Pool) repo.Session {
+func NewRepo(dbconn repo.DBTX) repo.Session {
 	return Repo{
 		db: dbconn,
 	}
@@ -28,7 +27,7 @@ func (r Repo) Create(ctx context.Context, token string, accountID uuid.UUID) err
 	tag, err := r.db.Exec(ctx, sql, token, accountID)
 
 	if err != nil {
-		return repo.MapError(err)
+		return repo.MapError(err, "repo/session.Create")
 	}
 
 	if tag.RowsAffected() == 0 {
@@ -45,7 +44,7 @@ func (r Repo) Verify(ctx context.Context, token string) error {
 	`
 
 	if err := r.db.QueryRow(ctx, sql, token).Scan(nil); err != nil {
-		return repo.MapError(err)
+		return repo.MapError(err, "repo/session.Verify")
 	}
 
 	return nil
@@ -58,7 +57,7 @@ func (r Repo) Revoke(ctx context.Context, t string) error {
 	tag, err := r.db.Exec(ctx, sql, t)
 
 	if err != nil {
-		return repo.MapError(err)
+		return repo.MapError(err, "repo/session.Revoke")
 	}
 
 	if tag.RowsAffected() == 0 {

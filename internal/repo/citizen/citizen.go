@@ -5,7 +5,6 @@ import (
 	"log"
 	"strings"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
@@ -13,10 +12,10 @@ import (
 )
 
 type Repo struct {
-	db *pgxpool.Pool
+	db repo.DBTX
 }
 
-func NewRepo(dbconn *pgxpool.Pool) repo.Citizen {
+func NewRepo(dbconn repo.DBTX) repo.Citizen {
 	return Repo{
 		db: dbconn,
 	}
@@ -49,7 +48,7 @@ func (r Repo) Create(ctx context.Context, b dto.CreateCitizenBody) error {
 	tag, err := r.db.Exec(ctx, sql, strings.ToLower(b.Email), b.Pwd, b.FullName, b.Phone, b.NIK)
 
 	if err != nil {
-		return repo.MapError(err)
+		return repo.MapError(err, "repo/citizen.Create")
 	}
 
 	if tag.RowsAffected() == 0 {
@@ -75,7 +74,7 @@ func (r Repo) FindByEmail(ctx context.Context, email string) (model.Citizen, err
 	row := r.db.QueryRow(ctx, sql, strings.ToLower(email))
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
-		return c, repo.MapError(err)
+		return c, repo.MapError(err, "repo/citizen.FindByEmail")
 	}
 
 	return c, nil
@@ -96,7 +95,7 @@ func (r Repo) FindByID(ctx context.Context, id string) (model.Citizen, error) {
 	row := r.db.QueryRow(ctx, sql, id)
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
-		return c, repo.MapError(err)
+		return c, repo.MapError(err, "repo/citizen.FindByID")
 	}
 
 	return c, nil
@@ -117,7 +116,7 @@ func (r Repo) FindByNIK(ctx context.Context, nik string) (model.Citizen, error) 
 	row := r.db.QueryRow(ctx, sql, nik)
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
-		return c, repo.MapError(err)
+		return c, repo.MapError(err, "repo/citizen.FindByNIK")
 	}
 
 	return c, nil
@@ -138,7 +137,7 @@ func (r Repo) FindByPhone(ctx context.Context, phone string) (model.Citizen, err
 	row := r.db.QueryRow(ctx, sql, phone)
 
 	if err := row.Scan(&c.ID, &c.Email, &c.Role, &c.FullName, &c.PwdHash, &c.Phone, &c.Avatar, &c.NIK, &c.CreatedAt, &c.UpdatedAt, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly); err != nil {
-		return c, repo.MapError(err)
+		return c, repo.MapError(err, "repo/citizen.FindByPhone")
 	}
 
 	return c, nil
@@ -180,8 +179,25 @@ func (r Repo) UpdateProfile(ctx context.Context, id string, ub dto.UpdateCitizen
 
 	dest := []any{&c.ID, &c.Email, &c.Role, &c.FullName, &c.Phone, &c.Avatar, &c.NIK, &c.PrefStatus, &c.PrefUrgent, &c.PrefWeekly, &c.CreatedAt, &c.UpdatedAt}
 	if err := row.Scan(dest...); err != nil {
-		return c, repo.MapError(err)
+		return c, repo.MapError(err, "repo/citizen.UpdateProfile")
 	}
 
 	return c, nil
+}
+
+func (r Repo) UpdateAvatar(ctx context.Context, id, filename string) (prevAva string, err error) {
+	sql := `
+		UPDATE citizens
+		SET avatar = $2, updated_at = NOW()
+		WHERE account_id = $1
+		RETURNING COALESCE(old.avatar, '')
+	`
+
+	row := r.db.QueryRow(ctx, sql, id, filename)
+
+	if err = row.Scan(&prevAva); err != nil {
+		return prevAva, repo.MapError(err, "repo/citizen.UpdateAvatar")
+	}
+
+	return
 }

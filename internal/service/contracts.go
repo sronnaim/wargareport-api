@@ -34,6 +34,7 @@ type (
 	Citizen interface {
 		GetProfile(ctx context.Context, id string) (dto.Citizen, error)
 		UpdateProfile(ctx context.Context, id string, ub dto.UpdateCitizenBody) (dto.Citizen, error)
+		UpdateAvatar(ctx context.Context, id, filename string) (prevAva string, err error)
 	}
 
 	Officer interface {

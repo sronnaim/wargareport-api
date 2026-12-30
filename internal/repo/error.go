@@ -2,6 +2,7 @@ package repo
 
 import (
 	"errors"
+	"fmt"
 	"log"
 
 	"github.com/jackc/pgx/v5"
@@ -30,7 +31,7 @@ var constraints = map[string]error{
 	"sessions_account_id_fkey": apierror.ErrAccNotFound,
 }
 
-func MapError(err error) error {
+func MapError(err error, logPrefix string) error {
 	if errors.Is(err, pgx.ErrNoRows) {
 		return apierror.ErrResourceNotFound
 	}
@@ -41,6 +42,6 @@ func MapError(err error) error {
 		}
 	}
 
-	log.Println(err)
+	log.Println(fmt.Errorf("%s: %w", logPrefix, err))
 	return apierror.ErrInternalError
 }
