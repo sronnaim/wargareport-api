@@ -15,11 +15,11 @@ func initAgencyRouter(r *gin.RouterGroup, agcSrv service.Agency, authSrv service
 	agcCtl := controller.NewAgencyController(agcSrv)
 	g := r.Group("/agencies")
 
-	g.GET("/", agcCtl.GetAgencies)
-	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), agcCtl.CreateAgency)
+	g.GET("", agcCtl.GetAgencies)
+	g.POST("", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), agcCtl.CreateAgency)
 
-	g.GET("/:id", agcCtl.GetAgency)
-	g.PATCH("/:id", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), agcCtl.UpdateAgency)
+	g.GET(":id", agcCtl.GetAgency)
+	g.PATCH(":id", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), agcCtl.UpdateAgency)
 }
 
 func initAuthRouter(r *gin.RouterGroup, authSrv service.Auth, jwtm jwt.JWTManager, a2id *a2id.HashConfig) {
@@ -27,10 +27,10 @@ func initAuthRouter(r *gin.RouterGroup, authSrv service.Auth, jwtm jwt.JWTManage
 
 	g := r.Group("/auth")
 
-	g.POST("/register", authCtl.RegisterCitizen(a2id))
-	g.POST("/login", authCtl.Login)
-	g.DELETE("/logout", middleware.RequireAuth(jwtm, authSrv), authCtl.Logout)
-	g.PUT("/password", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleCitizen), authCtl.UpdatePassword)
+	g.POST("register", authCtl.RegisterCitizen(a2id))
+	g.POST("login", authCtl.Login)
+	g.DELETE("logout", middleware.RequireAuth(jwtm, authSrv), authCtl.Logout)
+	g.PUT("password", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleCitizen), authCtl.UpdatePassword)
 }
 
 func initCitizenRouter(r *gin.RouterGroup, ctzSrv service.Citizen, authSrv service.Auth, jwtm jwt.JWTManager) {
@@ -38,9 +38,9 @@ func initCitizenRouter(r *gin.RouterGroup, ctzSrv service.Citizen, authSrv servi
 
 	g := r.Group("/me", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleCitizen))
 
-	g.GET("/", ctzCtl.GetCitizenProfile)
-	g.PATCH("/", ctzCtl.UpdateCitizenProfile)
-	g.PUT("/avatar", ctzCtl.UpdateAvatar)
+	g.GET("", ctzCtl.GetCitizenProfile)
+	g.PATCH("", ctzCtl.UpdateCitizenProfile)
+	g.PUT("avatar", ctzCtl.UpdateAvatar)
 }
 
 func initCategoryRouter(r *gin.RouterGroup, catSrv service.Category, authSrv service.Auth, jwtm jwt.JWTManager) {
@@ -48,11 +48,11 @@ func initCategoryRouter(r *gin.RouterGroup, catSrv service.Category, authSrv ser
 
 	g := r.Group("/categories")
 
-	g.GET("/", catCtl.GetCategories)
-	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), catCtl.AddCategory)
+	g.GET("", catCtl.GetCategories)
+	g.POST("", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), catCtl.AddCategory)
 
-	g.GET("/:id", catCtl.GetCategory)
-	g.PATCH("/:id", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), catCtl.UpdateCategory)
+	g.GET(":id", catCtl.GetCategory)
+	g.PATCH(":id", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), catCtl.UpdateCategory)
 }
 
 func initOfficerRouter(r *gin.RouterGroup, ofcSrv service.Officer, authSrv service.Auth, jwtm jwt.JWTManager, a2id *a2id.HashConfig) {
@@ -60,7 +60,7 @@ func initOfficerRouter(r *gin.RouterGroup, ofcSrv service.Officer, authSrv servi
 
 	g := r.Group("/officers")
 
-	g.POST("/", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), ofcCtl.RegisterOfficer(a2id))
+	g.POST("", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), ofcCtl.RegisterOfficer(a2id))
 }
 
 func RegisterMainRouter(httpServer *gin.Engine, authSrv service.Auth, agcSrv service.Agency, ctzSrv service.Citizen, catSrv service.Category, ofcSrv service.Officer, cfg *config.Config, jwtm jwt.JWTManager) {
