@@ -1,18 +1,20 @@
 package config
 
 import (
-	"fmt"
+	"log"
 	"time"
 
 	"github.com/caarlos0/env/v11"
+	r "github.com/redis/go-redis/v9"
 )
 
 type Config struct {
-	PG   pg
-	JWT  jwt
-	A2ID a2id
-	App  app
-	Cors cors
+	PG    pg
+	JWT   jwt
+	A2ID  a2id
+	App   app
+	Cors  cors
+	Redis redis
 }
 
 type (
@@ -43,13 +45,25 @@ type (
 		AllowedMethods []string `env:"CORS_ALLOWED_METHODS" envDefault:"GET,POST,PUT,PATCH,DELETE,OPTIONS"`
 		AllowedHeaders []string `env:"CORS_ALLOWED_HEADERS" envDefault:"Accept,Authorization,Content-Type"`
 	}
+
+	redis struct {
+		URL     string `env:"REDIS_URL,required,notEmpty"`
+		Options *r.Options
+	}
 )
 
 func NewConfig() (*Config, error) {
 	cfg := &Config{}
 	if err := env.Parse(cfg); err != nil {
-		return nil, fmt.Errorf("config error: %w", err)
+		return nil, err
 	}
+
+	log.Println(cfg.Redis.URL)
+	opts, err := r.ParseURL(cfg.Redis.URL)
+	if err != nil {
+		return nil, err
+	}
+	cfg.Redis.Options = opts
 
 	return cfg, nil
 }

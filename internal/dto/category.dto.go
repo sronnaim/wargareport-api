@@ -23,9 +23,7 @@ type UpdateCategoryBody struct {
 }
 
 type FindCategoryQuery struct {
-	Query  string `form:"q"`
-	Limit  uint8  `form:"limit,default=8" binding:"gte=1,lte=50"`
-	Offset uint   `form:"offset,default=0"`
+	Query string `form:"q"`
 }
 
 type Category struct {

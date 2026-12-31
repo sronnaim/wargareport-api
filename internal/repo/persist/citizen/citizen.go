@@ -8,7 +8,7 @@ import (
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
-	"github.com/sronnaim/wargareport-api/internal/repo"
+	repo "github.com/sronnaim/wargareport-api/internal/repo/persist"
 )
 
 type Repo struct {
@@ -52,7 +52,7 @@ func (r Repo) Create(ctx context.Context, b dto.CreateCitizenBody) error {
 	}
 
 	if tag.RowsAffected() == 0 {
-		log.Println("insert into citizens affected no rows")
+		log.Println("[ERROR] repo/citizen.Create: insert into citizens affected no rows")
 		return apierror.ErrInternalError
 	}
 

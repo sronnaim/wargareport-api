@@ -7,7 +7,7 @@ import (
 
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
-	"github.com/sronnaim/wargareport-api/internal/repo"
+	repo "github.com/sronnaim/wargareport-api/internal/repo/persist"
 	"github.com/sronnaim/wargareport-api/internal/service"
 	"github.com/sronnaim/wargareport-api/pkg/a2id"
 	"github.com/sronnaim/wargareport-api/pkg/jwt"

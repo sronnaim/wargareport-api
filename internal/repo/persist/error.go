@@ -42,6 +42,6 @@ func MapError(err error, logPrefix string) error {
 		}
 	}
 
-	log.Println(fmt.Errorf("%s: %w", logPrefix, err))
+	log.Println(fmt.Errorf("[ERROR] %s: %w", logPrefix, err))
 	return apierror.ErrInternalError
 }

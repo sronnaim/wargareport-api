@@ -2,13 +2,14 @@ package agency
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"strings"
 
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
-	"github.com/sronnaim/wargareport-api/internal/repo"
+	repo "github.com/sronnaim/wargareport-api/internal/repo/persist"
 )
 
 type Repo struct {
@@ -153,7 +154,7 @@ func (r Repo) FindMany(ctx context.Context, q dto.FindAgenciesQuery) (agcd []mod
 		var a model.Agency
 		dest := []any{&a.ID, &a.Name, &a.Jurisdiction, &a.Phone, &a.Email, &a.Address, &a.AvgResponseDay, &a.CreatedAt, &a.UpdatedAt}
 		if err := rows.Scan(dest...); err != nil {
-			log.Println(err)
+			log.Println(fmt.Errorf("[ERROR] repo/agency.FindMany: %w", err))
 			return as, apierror.ErrInternalError
 		}
 

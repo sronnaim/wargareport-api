@@ -177,7 +177,6 @@ CREATE TABLE evidences
 				description varchar(200) NOT NULL,
 				type evidence_types NOT NULL,
 				size integer NOT NULL,
-				url text NOT NULL,
 				report_id varchar(13) NOT NULL REFERENCES reports (id) ON DELETE CASCADE,
 				created_at timestamptz DEFAULT now());
 

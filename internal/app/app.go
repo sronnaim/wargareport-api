@@ -7,13 +7,15 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
 	"github.com/sronnaim/wargareport-api/internal/config"
-	accr "github.com/sronnaim/wargareport-api/internal/repo/account"
-	agcr "github.com/sronnaim/wargareport-api/internal/repo/agency"
-	catr "github.com/sronnaim/wargareport-api/internal/repo/category"
-	ctzr "github.com/sronnaim/wargareport-api/internal/repo/citizen"
-	ofcr "github.com/sronnaim/wargareport-api/internal/repo/officer"
-	ssnr "github.com/sronnaim/wargareport-api/internal/repo/session"
+	"github.com/sronnaim/wargareport-api/internal/repo/cache"
+	accr "github.com/sronnaim/wargareport-api/internal/repo/persist/account"
+	agcr "github.com/sronnaim/wargareport-api/internal/repo/persist/agency"
+	catr "github.com/sronnaim/wargareport-api/internal/repo/persist/category"
+	ctzr "github.com/sronnaim/wargareport-api/internal/repo/persist/citizen"
+	ofcr "github.com/sronnaim/wargareport-api/internal/repo/persist/officer"
+	ssnr "github.com/sronnaim/wargareport-api/internal/repo/persist/session"
 	"github.com/sronnaim/wargareport-api/internal/router"
 	"github.com/sronnaim/wargareport-api/internal/service"
 	agcs "github.com/sronnaim/wargareport-api/internal/service/agency"
@@ -33,7 +35,7 @@ type services struct {
 	ofcSrv  service.Officer
 }
 
-func initServices(pg *pgxpool.Pool, cfgHash *a2id.HashConfig) services {
+func initServices(pg *pgxpool.Pool, cache cache.Cache, cfgHash *a2id.HashConfig) services {
 	agcRepo := agcr.NewRepo(pg)
 	ssnRepo := ssnr.NewRepo(pg)
 	accRepo := accr.NewRepo(pg)
@@ -45,7 +47,7 @@ func initServices(pg *pgxpool.Pool, cfgHash *a2id.HashConfig) services {
 		agcSrv:  agcs.NewService(agcRepo),
 		authSrv: auths.NewService(ssnRepo, accRepo, ctzRepo, cfgHash),
 		ctzSrv:  ctzs.NewService(ctzRepo),
-		catSrv:  cats.NewService(catRepo),
+		catSrv:  cats.NewService(catRepo, cache),
 		ofcSrv:  ofcs.NewService(ofcSrv),
 	}
 }
@@ -53,9 +55,10 @@ func initServices(pg *pgxpool.Pool, cfgHash *a2id.HashConfig) services {
 func Run(cfg *config.Config) {
 	ctx := context.Background()
 	pg, err := pgxpool.New(ctx, cfg.PG.URL)
+	rds := redis.NewClient(cfg.Redis.Options)
 
 	if err != nil {
-		log.Fatal(fmt.Errorf("app - Run - postgres.New: %w", err))
+		log.Fatal(fmt.Errorf("[ERROR] app.Run: %w", err))
 	}
 
 	defer pg.Close()
@@ -63,7 +66,8 @@ func Run(cfg *config.Config) {
 	jwtm := jwt.NewJWTManager(cfg.JWT.Issuer, cfg.JWT.Secret, cfg.JWT.Duration)
 	cfgHash := a2id.NewHashConfig(cfg.A2ID.Threads, cfg.A2ID.Iter, cfg.A2ID.Memory, cfg.A2ID.KeyLen, cfg.A2ID.SaltLen)
 
-	services := initServices(pg, cfgHash)
+	cache := cache.NewRedisCache(rds)
+	services := initServices(pg, cache, cfgHash)
 
 	httpServer := gin.Default()
 	router.RegisterMainRouter(httpServer, services.authSrv, services.agcSrv, services.ctzSrv, services.catSrv, services.ofcSrv, cfg, jwtm)

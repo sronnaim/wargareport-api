@@ -6,7 +6,7 @@ import (
 	"uuid"
 
 	"github.com/sronnaim/wargareport-api/internal/apierror"
-	"github.com/sronnaim/wargareport-api/internal/repo"
+	repo "github.com/sronnaim/wargareport-api/internal/repo/persist"
 )
 
 type Repo struct {
@@ -31,7 +31,7 @@ func (r Repo) Create(ctx context.Context, token string, accountID uuid.UUID) err
 	}
 
 	if tag.RowsAffected() == 0 {
-		log.Println("insert into session affected no rows")
+		log.Println("[ERROR] repo/session.Create: insert into session affected no rows")
 		return apierror.ErrInternalError
 	}
 

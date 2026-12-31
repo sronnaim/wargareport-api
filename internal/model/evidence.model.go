@@ -11,7 +11,6 @@ type Evidence struct {
 	Description string       `db:"description"`
 	Type        EvidenceType `db:"type"`
 	Size        uint32       `db:"size"`
-	URL         string       `db:"url"`
 	ReportID    string       `db:"report_id"`
 	CreatedAt   time.Time    `db:"created_at"`
 }

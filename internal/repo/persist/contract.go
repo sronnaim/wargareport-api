@@ -53,4 +53,8 @@ type (
 		Create(ctx context.Context, ob dto.CreateOfficerBody, pwdHash string) (string, error)
 		FindByBadgeID(ctx context.Context, bid string) (model.Officer, error)
 	}
+
+	Report interface {
+		NewReport(ctx context.Context, rid, cid string, rb dto.CreateReportForm) error
+	}
 )

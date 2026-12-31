@@ -40,4 +40,8 @@ type (
 	Officer interface {
 		Register(ctx context.Context, ob dto.CreateOfficerBody, a2id *a2id.HashConfig) (dto.CreateOfficerRes, error)
 	}
+
+	Report interface {
+		CreateNew(ctx context.Context, rf dto.CreateReportForm) (dto.Report, error)
+	}
 )

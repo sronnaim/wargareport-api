@@ -6,7 +6,7 @@ import (
 
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/model"
-	"github.com/sronnaim/wargareport-api/internal/repo"
+	repo "github.com/sronnaim/wargareport-api/internal/repo/persist"
 )
 
 type Repo struct {
@@ -62,7 +62,7 @@ func (r Repo) UpdatePassword(ctx context.Context, id string, newPwdHash string) 
 	}
 
 	if tag.RowsAffected() == 0 {
-		log.Println("update into account password_hash affected no rows")
+		log.Println("repo/account.UpdatePassword: update into account password_hash affected no rows")
 		return apierror.ErrInternalError
 	}
 

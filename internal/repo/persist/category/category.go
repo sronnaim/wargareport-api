@@ -2,13 +2,14 @@ package category
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"strings"
 
 	"github.com/sronnaim/wargareport-api/internal/apierror"
 	"github.com/sronnaim/wargareport-api/internal/dto"
 	"github.com/sronnaim/wargareport-api/internal/model"
-	"github.com/sronnaim/wargareport-api/internal/repo"
+	repo "github.com/sronnaim/wargareport-api/internal/repo/persist"
 )
 
 type Repo struct {
@@ -35,7 +36,7 @@ func (r Repo) Create(ctx context.Context, cb dto.CreateCategoryBody) error {
 	}
 
 	if tag.RowsAffected() == 0 {
-		log.Println("insert into categories affected no rows")
+		log.Println("[ERROR] repo/category.Create: insert into categories affected no rows")
 		return apierror.ErrInternalError
 	}
 
@@ -56,27 +57,23 @@ func (r Repo) FindMany(ctx context.Context, q dto.FindCategoryQuery) ([]model.Ca
 			updated_at
 		FROM categories
 		WHERE LOWER(name) LIKE '%' || $1 || '%'
-			OR LOWER(label) LIKE '%' || $1 || '%'
-			OR LOWER(description) LIKE '%' || $1 || '%'
 		ORDER BY name ASC
-		LIMIT $2
-		OFFSET $3
 	`
 
-	args := []any{strings.ToLower(q.Query), q.Limit, q.Offset}
+	args := []any{strings.ToLower(q.Query)}
 	rows, err := r.db.Query(ctx, sql, args...)
 
 	if err != nil {
-		log.Println(err)
+		log.Println(fmt.Errorf("[ERROR] repo/category.FindMany: %w", err))
 		return nil, apierror.ErrInternalError
 	}
 
-	cs := make([]model.Category, 0, q.Limit)
+	cs := make([]model.Category, 0)
 
 	for rows.Next() {
 		var c model.Category
 		if err := rows.Scan(&c.ID, &c.Name, &c.Label, &c.Description, &c.SLAHours, &c.DefaultAgencyID, &c.Icon, &c.DeactivatedAt, &c.CreatedAt, &c.UpdatedAt); err != nil {
-			log.Println(err)
+			log.Println(fmt.Errorf("[ERROR] repo/category.FindMany: %w", err))
 			return nil, apierror.ErrInternalError
 		}
 
