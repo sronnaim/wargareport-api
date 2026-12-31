@@ -63,6 +63,14 @@ func initOfficerRouter(r *gin.RouterGroup, ofcSrv service.Officer, authSrv servi
 	g.POST("", middleware.RequireAuth(jwtm, authSrv), middleware.RequireRole(model.RoleAdmin), ofcCtl.RegisterOfficer(a2id))
 }
 
+func initReportRouter(r *gin.RouterGroup, authServ service.Auth, jwtm jwt.JWTManager) {
+	rptCtl := controller.NewReportController()
+
+	g := r.Group("/reports")
+
+	g.POST("", middleware.RequireAuth(jwtm, authServ), rptCtl.CreateReport)
+}
+
 func RegisterMainRouter(httpServer *gin.Engine, authSrv service.Auth, agcSrv service.Agency, ctzSrv service.Citizen, catSrv service.Category, ofcSrv service.Officer, cfg *config.Config, jwtm jwt.JWTManager) {
 	a2id := a2id.NewHashConfig(cfg.A2ID.Threads, cfg.A2ID.Iter, cfg.A2ID.Memory, cfg.A2ID.KeyLen, cfg.A2ID.SaltLen)
 
@@ -77,4 +85,5 @@ func RegisterMainRouter(httpServer *gin.Engine, authSrv service.Auth, agcSrv ser
 	initCitizenRouter(root, ctzSrv, authSrv, jwtm)
 	initCategoryRouter(root, catSrv, authSrv, jwtm)
 	initOfficerRouter(root, ofcSrv, authSrv, jwtm, a2id)
+	initReportRouter(root, authSrv, jwtm)
 }

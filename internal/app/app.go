@@ -23,6 +23,7 @@ import (
 	cats "github.com/sronnaim/wargareport-api/internal/service/category"
 	ctzs "github.com/sronnaim/wargareport-api/internal/service/citizen"
 	ofcs "github.com/sronnaim/wargareport-api/internal/service/officer"
+	rpts "github.com/sronnaim/wargareport-api/internal/service/report"
 	"github.com/sronnaim/wargareport-api/pkg/a2id"
 	"github.com/sronnaim/wargareport-api/pkg/jwt"
 )
@@ -33,6 +34,7 @@ type services struct {
 	ctzSrv  service.Citizen
 	catSrv  service.Category
 	ofcSrv  service.Officer
+	rptSrv  service.Report
 }
 
 func initServices(pg *pgxpool.Pool, cache cache.Cache, cfgHash *a2id.HashConfig) services {
@@ -41,14 +43,16 @@ func initServices(pg *pgxpool.Pool, cache cache.Cache, cfgHash *a2id.HashConfig)
 	accRepo := accr.NewRepo(pg)
 	ctzRepo := ctzr.NewRepo(pg)
 	catRepo := catr.NewRepo(pg)
-	ofcSrv := ofcr.NewRepo(pg)
+	ofcRepo := ofcr.NewRepo(pg)
+	txm := service.NewTrxManager(pg)
 
 	return services{
 		agcSrv:  agcs.NewService(agcRepo),
 		authSrv: auths.NewService(ssnRepo, accRepo, ctzRepo, cfgHash),
 		ctzSrv:  ctzs.NewService(ctzRepo),
 		catSrv:  cats.NewService(catRepo, cache),
-		ofcSrv:  ofcs.NewService(ofcSrv),
+		ofcSrv:  ofcs.NewService(ofcRepo),
+		rptSrv:  rpts.NewService(txm),
 	}
 }
 

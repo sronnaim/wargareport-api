@@ -18,12 +18,11 @@ type CreateReportForm struct {
 	Email      string  `form:"email" binding:"required,email"`
 	Phone      *string `form:"phone" binding:"required_if=SMSAlert true,omitempty,e164"`
 
-	EvidenceDescs []string                `form:"evidenceDescriptions" binding:"required,min=1,dive,required,min=3,max=100"`
-	Files         []*multipart.FileHeader `form:"files" binding:"required,min=1,max=4"`
+	EvidenceDescs []string                `form:"evidenceDescription" binding:"required,gte=1,lte=4,dive,required,min=3,max=100"`
+	Files         []*multipart.FileHeader `form:"file" binding:"required,gte=1,lte=4,dive,required"`
 
-	StatusID   uint16 `form:"statusId" binding:"required"`
-	EmailAlert bool   `form:"emailAlert" binding:"required"`
-	SMSAlert   bool   `form:"smsAlert" binding:"required"`
+	EmailAlert bool `form:"emailAlert" binding:"required"`
+	SMSAlert   bool `form:"smsAlert" binding:"required"`
 }
 
 type Report struct {

@@ -1,4 +1,4 @@
-package repo
+package persistrepo
 
 import (
 	"errors"

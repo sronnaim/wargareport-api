@@ -42,6 +42,6 @@ type (
 	}
 
 	Report interface {
-		CreateNew(ctx context.Context, rf dto.CreateReportForm) (dto.Report, error)
+		Create(ctx context.Context, rf dto.CreateReportForm) (dto.Report, error)
 	}
 )

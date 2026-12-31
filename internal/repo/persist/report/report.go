@@ -25,7 +25,7 @@ func (r Repo) NewReport(ctx context.Context, rid, cid string, rf dto.CreateRepor
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
 	`
 
-	args := []any{rid, rf.Title, rf.Details, rf.IsAnon, rf.DistrictID, rf.CategoryID, rf.Address, rf.Long, rf.Lat, rf.FullName, rf.Email, rf.StatusID, rf.EmailAlert, rf.SMSAlert, cid}
+	args := []any{rid, rf.Title, rf.Details, rf.IsAnon, rf.DistrictID, rf.CategoryID, rf.Address, rf.Long, rf.Lat, rf.FullName, rf.Email, 1, rf.EmailAlert, rf.SMSAlert, cid}
 	tag, err := r.db.Exec(ctx, sql, args...)
 
 	if err != nil {

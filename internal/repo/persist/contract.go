@@ -1,4 +1,4 @@
-package repo
+package persistrepo
 
 import (
 	"context"
@@ -52,6 +52,10 @@ type (
 	Officer interface {
 		Create(ctx context.Context, ob dto.CreateOfficerBody, pwdHash string) (string, error)
 		FindByBadgeID(ctx context.Context, bid string) (model.Officer, error)
+	}
+
+	Evidence interface {
+		AddEvidences(ctx context.Context, rid string, es []dto.NewEvidence) error
 	}
 
 	Report interface {
