@@ -1,0 +1,4 @@
+CREATE TABLE admins (
+  account_id UUID PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+  full_name VARCHAR(200) NOT NULL
+);
