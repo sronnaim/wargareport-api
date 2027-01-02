@@ -5,7 +5,7 @@ CREATE TABLE agencies (
   name VARCHAR(200) NOT NULL,
   jurisdiction VARCHAR(255) NOT NULL,
   phone VARCHAR(16) NOT NULL,
-  email VARCHAR(150) NOT NULL,
+  email VARCHAR(100) NOT NULL,
   address VARCHAR(255) NOT NULL,
   avg_response_day NUMERIC(3, 1) NOT NULL DEFAULT 1,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

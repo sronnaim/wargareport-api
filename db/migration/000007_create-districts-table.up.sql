@@ -8,7 +8,6 @@ CREATE TABLE districts (
   lat NUMERIC(9,6) NOT NULL
 );
 
-CREATE UNIQUE INDEX districts_name_lower_key
-ON districts(LOWER(name));
-
+CREATE UNIQUE INDEX districts_regency_name_key
+ON districts (regency_id, LOWER(name));
 COMMIT;
